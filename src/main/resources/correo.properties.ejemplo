@@ -1,0 +1,5 @@
+# Copia este archivo como correo.properties (en esta misma carpeta) y pon tus datos de Gmail.
+# correo.properties NO se sube a GitHub.
+vortex.correo.habilitado=true
+spring.mail.username=tucorreo@gmail.com
+spring.mail.password=clavedeaplicacionde16letras

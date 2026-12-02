@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cola de revisión')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Cola de revisión', 'Aprueba o rechaza los juegos que suben los Publicadores')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <ul class="nav pestanas mb-3">
+                <li><a th:href="@{/moderacion/lista(estado='PENDIENTE')}" th:classappend="${estado == 'PENDIENTE'} ? 'activo'"><i class="bi bi-hourglass-split"></i> Pendientes</a></li>
+                <li><a th:href="@{/moderacion/lista(estado='RECHAZADO')}" th:classappend="${estado == 'RECHAZADO'} ? 'activo'"><i class="bi bi-x-octagon"></i> Rechazados</a></li>
+                <li><a th:href="@{/moderacion/lista(estado='APROBADO')}" th:classappend="${estado == 'APROBADO'} ? 'activo'"><i class="bi bi-check2-circle"></i> Aprobados</a></li>
+            </ul>
+            <p class="texto-suave" th:if="${estado == 'APROBADO' and totalEstado > #lists.size(juegos)}"
+               th:text="'Se muestran los ' + ${#lists.size(juegos)} + ' más recientes de ' + ${totalEstado} + ' aprobados.'">Se muestran...</p>
+
+            <div class="revision" th:each="j : ${juegos}">
+                <div th:replace="~{fragments/layout :: portada(${j}, 'portada-revision')}"></div>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <h2 class="h5 titulo-exo mb-0" th:text="${j.titulo}">Juego</h2>
+                        <span class="estado" th:classappend="${j.estado == 'APROBADO'} ? 'estado-on' : (${j.estado == 'RECHAZADO'} ? 'estado-off' : 'estado-pendiente')" th:text="${j.estado}">PENDIENTE</span>
+                        <span class="edad" th:text="'+' + ${j.edadMinima}">+12</span>
+                    </div>
+                    <small class="texto-suave d-block mb-2">
+                        <span th:text="${j.estudio.nombre}">Estudio</span> ·
+                        <span th:text="${j.gratis} ? 'Gratis' : '$ ' + ${#numbers.formatInteger(j.precio, 1, 'POINT')}">$0</span> ·
+                        <span th:each="c, ci : ${j.categorias}" th:text="${c.nombre} + (${ci.last} ? '' : ', ')">Cat</span> ·
+                        enviado <span th:text="${#temporals.format(j.fechaPublicacion, 'dd/MM/yyyy')}">fecha</span>
+                    </small>
+                    <p class="mb-2 descripcion-corta" th:text="${j.descripcion}">Descripción</p>
+                    <p class="texto-peligro small mb-2" th:if="${j.motivoRechazo != null}" th:text="'Motivo del rechazo: ' + ${j.motivoRechazo}">motivo</p>
+                    <div class="d-flex flex-wrap gap-2 align-items-start">
+                        <a class="btn btn-fantasma btn-sm" th:href="@{/catalogo/juego/{id}(id=${j.id})}" target="_blank"><i class="bi bi-eye"></i> Vista previa</a>
+                        <form th:if="${j.estado != 'APROBADO'}" th:action="@{/moderacion/aprobar/{id}(id=${j.id})}" method="post">
+                            <button type="submit" class="btn btn-exito btn-sm"><i class="bi bi-check2"></i> Aprobar</button>
+                        </form>
+                        <form th:if="${j.estado != 'RECHAZADO'}" class="d-flex gap-2 flex-grow-1 form-rechazo" th:action="@{/moderacion/rechazar/{id}(id=${j.id})}" method="post">
+                            <input type="text" name="motivo" class="form-control form-control-sm" required minlength="10" maxlength="300"
+                                   placeholder="Motivo del rechazo (lo verá el Publicador)" aria-label="Motivo del rechazo">
+                            <button type="submit" class="btn btn-peligro btn-sm text-nowrap"><i class="bi bi-x-lg"></i> Rechazar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="vacio" th:if="${juegos.isEmpty()}">
+                <i class="bi bi-emoji-smile"></i>
+                <h2 class="h5" th:text="${estado == 'PENDIENTE'} ? '¡Cola vacía! No hay juegos por revisar.' : 'No hay juegos en este estado.'">Vacío</h2>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

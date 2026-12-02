@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reembolsos')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Solicitudes de reembolso', ${esSoporte} ? 'Abre una solicitud pendiente para aprobarla o rechazarla' : (${esCliente} ? 'El estado de tus solicitudes' : 'Consulta (solo Soporte las atiende)'))}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <ul class="nav pestanas mb-3">
+                <li><a th:href="@{/reembolsos/lista}" th:classappend="${estado == ''} ? 'activo'">Todas</a></li>
+                <li><a th:href="@{/reembolsos/lista(estado='PENDIENTE')}" th:classappend="${estado == 'PENDIENTE'} ? 'activo'">Pendientes</a></li>
+                <li><a th:href="@{/reembolsos/lista(estado='APROBADO')}" th:classappend="${estado == 'APROBADO'} ? 'activo'">Aprobadas</a></li>
+                <li><a th:href="@{/reembolsos/lista(estado='RECHAZADO')}" th:classappend="${estado == 'RECHAZADO'} ? 'activo'">Rechazadas</a></li>
+            </ul>
+            <div class="panel p-0" th:if="${!reembolsos.isEmpty()}">
+                <div class="table-responsive">
+                    <table class="table tabla-vortex align-middle mb-0">
+                        <thead><tr><th>Compra</th><th th:unless="${esCliente}">Cliente</th><th>Motivo</th><th>Solicitada</th><th class="text-end">Valor</th><th>Estado</th><th>Atendió</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${reembolsos}">
+                            <td><code th:text="${r.compra.referencia}">VX</code></td>
+                            <td th:unless="${esCliente}"><span class="d-block" th:text="${r.compra.usuario.nombre}">Cliente</span><small class="texto-suave" th:text="${r.compra.usuario.correo}">correo</small></td>
+                            <td th:text="${r.motivo}">Motivo</td>
+                            <td class="text-nowrap" th:text="${#temporals.format(r.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                            <td class="text-end text-nowrap precio" th:text="'$ ' + ${#numbers.formatInteger(r.compra.total, 1, 'POINT')}">$0</td>
+                            <td><span class="estado" th:classappend="${r.estado == 'APROBADO'} ? 'estado-on' : (${r.estado == 'RECHAZADO'} ? 'estado-off' : 'estado-pendiente')" th:text="${r.estado}">PENDIENTE</span></td>
+                            <td th:text="${r.atendidoPor != null} ? ${r.atendidoPor.nombre} : '—'">—</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm" th:classappend="${esSoporte and r.pendiente} ? 'btn-vortex' : 'btn-icono'" th:href="@{/reembolsos/ver/{id}(id=${r.id})}">
+                                    <th:block th:if="${esSoporte and r.pendiente}">Atender</th:block><i th:unless="${esSoporte and r.pendiente}" class="bi bi-eye"></i></a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="vacio" th:if="${reembolsos.isEmpty()}">
+                <i class="bi bi-inbox"></i>
+                <h2 class="h5">No hay solicitudes en esta vista</h2>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

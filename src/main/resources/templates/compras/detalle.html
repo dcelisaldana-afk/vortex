@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Compra ' + ${compra.referencia})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Comprobante ' + ${compra.referencia}, ${#temporals.format(compra.fecha, 'dd/MM/yyyy HH:mm')})}"></header>
+        <main class="zona zona-angosta">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <article class="panel comprobante">
+                <div class="comprobante-cabeza">
+                    <div>
+                        <span class="marca"><span class="marca-logo"><i class="bi bi-hurricane"></i></span> VORTEX</span>
+                        <p class="texto-suave mb-0 mt-1">Comprobante de compra · pago simulado</p>
+                    </div>
+                    <span class="estado estado-on" th:text="${compra.estado}">PAGADA</span>
+                </div>
+
+                <dl class="datos datos-comprobante">
+                    <dt>Referencia</dt><dd><code th:text="${compra.referencia}">VX-</code></dd>
+                    <dt>Estado</dt><dd><span class="estado" th:classappend="${compra.pagada} ? 'estado-on' : 'estado-off'" th:text="${compra.pagada} ? 'Pagada' : 'Reembolsada'">Pagada</span></dd>
+                    <dt>Fecha</dt><dd th:text="${#temporals.format(compra.fecha, 'dd/MM/yyyy HH:mm')}">fecha</dd>
+                    <dt>Cliente</dt><dd th:text="${compra.usuario.nombre} + ' · ' + ${compra.usuario.correo}">Cliente</dd>
+                    <dt>Medio de pago</dt><dd th:text="${compra.metodoPago}">Nequi</dd>
+                    <dt>Correo</dt><dd>
+                        <span th:if="${compra.correoEnviado}" class="texto-exito"><i class="bi bi-envelope-check-fill"></i> Enviado</span>
+                        <span th:unless="${compra.correoEnviado}" class="texto-suave"><i class="bi bi-envelope"></i> Simulado en la consola del servidor</span>
+                    </dd>
+                </dl>
+
+                <div class="comprobante-items">
+                    <div class="resumen-item" th:each="d : ${compra.detalles}">
+                        <div th:replace="~{fragments/layout :: portada(${d.juego}, 'portada-mini')}"></div>
+                        <a class="flex-grow-1 enlace-fila text-truncate" th:href="@{/catalogo/juego/{id}(id=${d.juego.id})}" th:text="${d.juego.titulo}">Juego</a>
+                        <span class="text-nowrap" th:text="${d.precio == 0} ? 'Gratis' : '$ ' + ${#numbers.formatInteger(d.precio, 1, 'POINT')}">$0</span>
+                    </div>
+                    <div class="resumen-linea resumen-total"><span>Total</span>
+                        <span th:text="${compra.total == 0} ? 'Gratis' : '$ ' + ${#numbers.formatInteger(compra.total, 1, 'POINT')}">$0</span></div>
+                </div>
+            </article>
+
+            <!-- Sprint 3 - HU-14: reembolso -->
+            <section class="panel no-imprimir" th:if="${reembolso != null or vistaCliente}">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <i class="bi bi-arrow-counterclockwise fs-3 texto-suave"></i>
+                    <div class="flex-grow-1">
+                        <th:block th:if="${reembolso != null}">
+                            <b class="d-block">Solicitud de reembolso
+                                <span class="estado ms-1" th:classappend="${reembolso.estado == 'APROBADO'} ? 'estado-on' : (${reembolso.estado == 'RECHAZADO'} ? 'estado-off' : 'estado-pendiente')" th:text="${reembolso.estado}">PENDIENTE</span></b>
+                            <small class="texto-suave" th:text="${reembolso.motivo} + ' · ' + ${#temporals.format(reembolso.fechaSolicitud, 'dd/MM/yyyy')}">motivo</small>
+                        </th:block>
+                        <th:block th:if="${reembolso == null and puedeReembolsar}">
+                            <b class="d-block">¿Algo salió mal?</b>
+                            <small class="texto-suave" th:text="'Puedes pedir el reembolso hasta el ' + ${#temporals.format(compra.fecha.plusDays(14), 'dd/MM/yyyy')} + '.'">plazo</small>
+                        </th:block>
+                        <th:block th:if="${reembolso == null and !puedeReembolsar}">
+                            <b class="d-block">Reembolso no disponible</b>
+                            <small class="texto-suave" th:text="${motivoNoReembolso}">motivo</small>
+                        </th:block>
+                    </div>
+                    <a class="btn btn-fantasma" th:if="${reembolso != null}" th:href="@{/reembolsos/ver/{id}(id=${reembolso.id})}">Ver solicitud</a>
+                    <a class="btn btn-vortex" th:if="${reembolso == null and puedeReembolsar}" th:href="@{/reembolsos/nuevo(compraId=${compra.id})}">Solicitar reembolso</a>
+                </div>
+            </section>
+
+            <div class="botonera justify-content-between">
+                <a class="btn btn-fantasma" th:href="@{/compras/lista}"><i class="bi bi-arrow-left"></i> Historial</a>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-fantasma" data-imprimir><i class="bi bi-printer"></i> Imprimir</button>
+                    <a class="btn btn-vortex" th:if="${vistaCliente}" th:href="@{/biblioteca}"><i class="bi bi-collection-play-fill"></i> Ir a mi biblioteca</a>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

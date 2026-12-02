@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Categorías')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Categorías', 'Géneros con los que se clasifican los juegos')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+            <div class="acciones-cabeza">
+                <a class="btn btn-vortex" th:href="@{/categorias/nuevo}"><i class="bi bi-plus-lg"></i> Nueva categoría</a>
+                <a class="btn btn-fantasma" th:href="@{/categorias/lista}"><i class="bi bi-list-ul"></i> Ver listado</a>
+            </div>
+
+            <section class="indicadores">
+                <div class="indicador"><i class="bi bi-tags-fill"></i>
+                    <span class="indicador-num" th:text="${total}">0</span><span class="indicador-txt">Categorías</span></div>
+                <div class="indicador"><i class="bi bi-inbox"></i>
+                    <span class="indicador-num" th:text="${sinJuegos}">0</span><span class="indicador-txt">Sin juegos todavía</span></div>
+            </section>
+
+            <section class="panel">
+                <h2 class="seccion-titulo">Juegos por categoría</h2>
+                <p class="texto-suave small">Un juego puede tener varias categorías (relación muchos a muchos), por eso la suma puede ser mayor que el total de juegos.</p>
+                <div class="barras" th:if="${!categorias.isEmpty()}">
+                    <div class="barra-fila" th:each="c : ${categorias}">
+                        <span class="barra-nombre" th:text="${c.nombre}">Cat</span>
+                        <div class="barra-pista">
+                            <div class="barra-relleno" th:style="'width:' + (${maximo} == 0 ? 0 : ${conteo[c.id]} * 100 / ${maximo}) + '%'"></div>
+                        </div>
+                        <span class="barra-valor" th:text="${conteo[c.id]}">0</span>
+                    </div>
+                </div>
+                <p class="texto-suave mb-0" th:if="${categorias.isEmpty()}">No hay categorías.</p>
+            </section>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

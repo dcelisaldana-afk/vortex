@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reembolso')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Solicitud de reembolso', ${r.compra.referencia})}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <a class="enlace-suave d-inline-block mb-3" th:href="@{/reembolsos/lista}"><i class="bi bi-arrow-left"></i> Volver al listado</a>
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <section class="panel">
+                        <div class="panel-cabeza">
+                            <h2 class="seccion-titulo mb-0">Datos de la solicitud</h2>
+                            <span class="estado" th:classappend="${r.estado == 'APROBADO'} ? 'estado-on' : (${r.estado == 'RECHAZADO'} ? 'estado-off' : 'estado-pendiente')" th:text="${r.estado}">PENDIENTE</span>
+                        </div>
+                        <dl class="datos">
+                            <dt>Cliente</dt><dd th:text="${r.compra.usuario.nombre} + ' (' + ${r.compra.usuario.correo} + ')'">Cliente</dd>
+                            <dt>Compra</dt><dd><a class="enlace" th:href="@{/compras/{id}(id=${r.compra.id})}" th:text="${r.compra.referencia}">VX</a></dd>
+                            <dt>Fecha de compra</dt><dd th:text="${#temporals.format(r.compra.fecha, 'dd/MM/yyyy HH:mm')}">fecha</dd>
+                            <dt>Solicitada</dt><dd th:text="${#temporals.format(r.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">fecha</dd>
+                            <dt>Motivo</dt><dd th:text="${r.motivo}">motivo</dd>
+                            <dt>Detalle</dt><dd th:text="${#strings.isEmpty(r.detalle)} ? '—' : ${r.detalle}">detalle</dd>
+                            <dt>Valor</dt><dd class="precio" th:text="'$ ' + ${#numbers.formatInteger(r.compra.total, 1, 'POINT')}">$0</dd>
+                        </dl>
+                        <h3 class="h6 texto-suave mt-3">Juegos de la compra</h3>
+                        <div class="fila-juego" th:each="d : ${r.compra.detalles}">
+                            <div th:replace="~{fragments/layout :: portada(${d.juego}, 'portada-mini')}"></div>
+                            <span class="flex-grow-1" th:text="${d.juego.titulo}">Juego</span>
+                            <span class="precio" th:text="${d.precio == 0} ? 'Gratis' : '$ ' + ${#numbers.formatInteger(d.precio, 1, 'POINT')}">$0</span>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-lg-5">
+                    <!-- Respuesta ya registrada -->
+                    <section class="panel" th:unless="${r.pendiente}">
+                        <h2 class="seccion-titulo">Respuesta de Soporte</h2>
+                        <p th:text="${r.respuesta}">respuesta</p>
+                        <small class="texto-suave" th:text="${r.atendidoPor.nombre} + ' · ' + ${#temporals.format(r.fechaRespuesta, 'dd/MM/yyyy HH:mm')}">soporte</small>
+                    </section>
+                    <!-- Soporte atiende -->
+                    <form class="panel" th:if="${puedeResolver}" th:action="@{/reembolsos/resolver/{id}(id=${r.id})}" method="post">
+                        <h2 class="seccion-titulo">Atender solicitud</h2>
+                        <label for="respuesta" class="form-label">Respuesta al cliente <small class="texto-suave">(obligatoria para rechazar)</small></label>
+                        <textarea id="respuesta" name="respuesta" class="form-control mb-3" rows="4" maxlength="500"
+                                  placeholder="Ej: Aprobamos tu reembolso; el dinero se verá reflejado en 5 días hábiles."></textarea>
+                        <p class="nota-sprint"><i class="bi bi-envelope"></i> Al guardar se envía la respuesta al correo del cliente. Si apruebas, los juegos salen de su biblioteca.</p>
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="decision" value="aprobar" class="btn btn-exito flex-grow-1"><i class="bi bi-check2"></i> Aprobar</button>
+                            <button type="submit" name="decision" value="rechazar" class="btn btn-peligro flex-grow-1"><i class="bi bi-x-lg"></i> Rechazar</button>
+                        </div>
+                    </form>
+                    <section class="panel" th:if="${r.pendiente and !puedeResolver}">
+                        <h2 class="seccion-titulo">En revisión</h2>
+                        <p class="texto-suave mb-0">Un agente de Soporte revisará la solicitud y la respuesta llegará por correo.</p>
+                    </section>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

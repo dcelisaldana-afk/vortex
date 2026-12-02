@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Acceso denegado')}"></head>
+<body class="pantalla-acceso">
+<main class="pagina-error">
+    <div class="error-codigo">403</div>
+    <h1 class="titulo-exo">Acceso denegado</h1>
+    <p class="texto-suave">Tu rol no tiene permiso para abrir esta página.</p>
+    <div class="d-flex gap-2 justify-content-center">
+        <a class="btn btn-vortex" th:href="@{/panel}">Ir a mi panel</a>
+        <a class="btn btn-fantasma" th:href="@{/catalogo}">Ir a la tienda</a>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reseñas')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior(${yo.rolCodigo == 'CLIENTE'} ? 'Mis reseñas' : 'Todas las reseñas', ${modera} ? 'Oculta las reseñas ofensivas indicando el motivo' : 'Puedes editar o eliminar tus reseñas')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <form class="barra-lista" th:action="@{/resenas/lista}" method="get">
+                <div class="filtro-buscar flex-grow-1">
+                    <i class="bi bi-search"></i>
+                    <input type="search" name="q" class="form-control" th:value="${q}" placeholder="Buscar por juego, autor o texto" aria-label="Buscar reseña">
+                </div>
+                <select name="estrellas" class="form-select w-auto" aria-label="Estrellas" data-enviar-al-cambiar>
+                    <option value="">Todas las estrellas</option>
+                    <option th:each="n : ${#numbers.sequence(5, 1, -1)}" th:value="${n}" th:text="${n} + ' estrellas'" th:selected="${estrellasSel == n}">5</option>
+                </select>
+                <select name="estado" class="form-select w-auto" aria-label="Estado" data-enviar-al-cambiar>
+                    <option value="">Visibles y ocultas</option>
+                    <option value="visibles" th:selected="${estado == 'visibles'}">Solo visibles</option>
+                    <option value="ocultas" th:selected="${estado == 'ocultas'}">Solo ocultas</option>
+                </select>
+                <button type="submit" class="btn btn-fantasma">Buscar</button>
+            </form>
+
+            <div class="panel p-0" th:if="${!resenas.isEmpty()}">
+                <div class="table-responsive">
+                    <table class="table tabla-vortex align-middle mb-0">
+                        <thead><tr><th>Juego</th><th th:if="${modera}">Autor</th><th>Calificación</th><th>Comentario</th><th>Fecha</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${resenas}">
+                            <td><a class="enlace-fila" th:href="@{/catalogo/juego/{id}(id=${r.juego.id})}" th:text="${r.juego.titulo}">Juego</a></td>
+                            <td th:if="${modera}"><span class="d-block" th:text="${r.usuario.nombre}">Autor</span><small class="texto-suave" th:text="${r.usuario.correo}">correo</small></td>
+                            <td class="text-nowrap"><span th:replace="~{fragments/layout :: estrellas(${r.calificacion})}"></span></td>
+                            <td class="celda-texto">
+                                <span th:text="${r.comentario}">Comentario</span>
+                                <small class="d-block texto-peligro" th:if="${!r.visible and r.motivoOculta != null}" th:text="'Oculta: ' + ${r.motivoOculta}">motivo</small>
+                            </td>
+                            <td class="text-nowrap" th:text="${#temporals.format(r.fecha, 'dd/MM/yyyy')}">fecha</td>
+                            <td><span class="estado" th:classappend="${r.visible} ? 'estado-on' : 'estado-off'" th:text="${r.visible} ? 'Visible' : 'Oculta'">Visible</span></td>
+                            <td class="text-end text-nowrap">
+                                <th:block th:if="${modera}">
+                                    <form th:if="${r.visible}" class="d-inline-flex gap-1" th:action="@{/resenas/ocultar/{id}(id=${r.id})}" method="post">
+                                        <input type="text" name="motivo" class="form-control form-control-sm campo-motivo" placeholder="Motivo" required minlength="5" maxlength="200" aria-label="Motivo para ocultar">
+                                        <button type="submit" class="btn-icono btn-icono-peligro" title="Ocultar"><i class="bi bi-eye-slash"></i></button>
+                                    </form>
+                                    <form th:unless="${r.visible}" class="d-inline" th:action="@{/resenas/mostrar/{id}(id=${r.id})}" method="post">
+                                        <button type="submit" class="btn-icono" title="Volver a mostrar"><i class="bi bi-eye"></i></button>
+                                    </form>
+                                </th:block>
+                                <th:block th:if="${yo.rolCodigo == 'CLIENTE'}">
+                                    <a class="btn-icono" th:href="@{/resenas/nuevo(juegoId=${r.juego.id})}" title="Editar"><i class="bi bi-pencil"></i></a>
+                                    <button type="button" class="btn-icono btn-icono-peligro" title="Eliminar" data-bs-toggle="modal" data-bs-target="#modalEliminar"
+                                            th:attr="data-url=@{/resenas/eliminar/{id}(id=${r.id})},data-nombre='tu reseña de ' + ${r.juego.titulo}"><i class="bi bi-trash3"></i></button>
+                                </th:block>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="vacio" th:if="${resenas.isEmpty()}">
+                <i class="bi bi-chat-square-dots"></i>
+                <h2 class="h5">No hay reseñas con esos filtros</h2>
+                <a class="btn btn-vortex mt-2" th:if="${yo.rolCodigo == 'CLIENTE'}" th:href="@{/resenas/nuevo}">Escribir una reseña</a>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalEliminar}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

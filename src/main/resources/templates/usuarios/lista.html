@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Listado de usuarios')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Listado de usuarios', ${puedeGestionar} ? 'Edita, activa o desactiva cuentas' : 'Consulta de solo lectura')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <form class="barra-lista" th:action="@{/usuarios/lista}" method="get">
+                <div class="filtro-buscar flex-grow-1">
+                    <i class="bi bi-search"></i>
+                    <input type="search" name="q" class="form-control" th:value="${q}" placeholder="Buscar por nombre o correo" aria-label="Buscar usuario">
+                </div>
+                <select name="rol" class="form-select w-auto" aria-label="Filtrar por rol">
+                    <option value="">Todos los roles</option>
+                    <option th:each="r : ${roles}" th:value="${r.codigo}" th:text="${r.nombre}" th:selected="${r.codigo == rolFiltro}">Rol</option>
+                </select>
+                <button type="submit" class="btn btn-fantasma">Filtrar</button>
+                <a class="btn btn-vortex" th:if="${puedeGestionar}" th:href="@{/usuarios/nuevo}"><i class="bi bi-person-plus"></i> Nuevo</a>
+            </form>
+
+            <div class="panel p-0" th:if="${!usuarios.isEmpty()}">
+                <div class="table-responsive">
+                    <table class="table tabla-vortex align-middle mb-0">
+                        <thead><tr><th>Usuario</th><th>Rol</th><th>Estudio</th><th>Estado</th><th>Último acceso</th><th class="text-end" th:if="${puedeGestionar}">Acciones</th></tr></thead>
+                        <tbody>
+                        <tr th:each="u : ${usuarios}">
+                            <td>
+                                <b class="d-block" th:text="${u.nombre}">Nombre</b>
+                                <small class="texto-suave" th:text="${u.correo}">correo</small>
+                            </td>
+                            <td><span class="rol-chip" th:classappend="'rol-' + ${#strings.toLowerCase(u.rol.codigo)}" th:text="${u.rol.nombre}">Rol</span></td>
+                            <td th:text="${u.estudio != null} ? ${u.estudio.nombre} : '—'">Estudio</td>
+                            <td><span class="estado" th:classappend="${u.activo} ? 'estado-on' : 'estado-off'" th:text="${u.activo} ? 'Activo' : 'Desactivado'">Activo</span></td>
+                            <td class="texto-suave text-nowrap" th:text="${u.ultimoAcceso != null} ? ${#temporals.format(u.ultimoAcceso, 'dd/MM/yyyy HH:mm')} : 'Nunca'">fecha</td>
+                            <td class="text-end text-nowrap" th:if="${puedeGestionar}">
+                                <a class="btn-icono" th:href="@{/usuarios/editar/{id}(id=${u.id})}" title="Editar"><i class="bi bi-pencil"></i></a>
+                                <form class="d-inline" th:action="@{/usuarios/estado/{id}(id=${u.id})}" method="post" th:unless="${u.id == yo.id}">
+                                    <button type="submit" class="btn-icono" th:classappend="${u.activo} ? 'btn-icono-peligro'"
+                                            th:title="${u.activo} ? 'Desactivar cuenta' : 'Activar cuenta'">
+                                        <i class="bi" th:classappend="${u.activo} ? 'bi-person-slash' : 'bi-person-check'"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="vacio" th:if="${usuarios.isEmpty()}"><i class="bi bi-people"></i><h2 class="h5">Ningún usuario coincide con el filtro</h2></div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

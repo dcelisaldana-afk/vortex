@@ -1,0 +1,8 @@
+target/
+.settings/
+.classpath
+.project
+.factorypath
+*.log
+# Datos privados del correo (cada uno crea el suyo)
+src/main/resources/correo.properties

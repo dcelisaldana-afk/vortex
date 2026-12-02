@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${juego.titulo})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior(${juego.titulo}, ${juego.estudio.nombre})}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+            <a class="enlace-suave d-inline-block mb-3" th:href="@{/catalogo}"><i class="bi bi-arrow-left"></i> Volver al catálogo</a>
+
+            <!-- Vista previa de un juego que aun no se aprueba (Publicador dueño, Moderador, Administrador) -->
+            <div class="aviso aviso-info" th:if="${vistaPrevia}">
+                <i class="bi bi-eye"></i>
+                <span class="flex-grow-1">
+                    Vista previa: este juego está <b th:text="${juego.estado}">PENDIENTE</b> y no aparece en la tienda.
+                    <th:block th:if="${juego.motivoRechazo != null}">Motivo del rechazo: <i th:text="${juego.motivoRechazo}">motivo</i></th:block>
+                </span>
+                <a class="btn btn-sm btn-fantasma" th:if="${yo.rolCodigo == 'MODERADOR' or yo.rolCodigo == 'ADMINISTRADOR'}" th:href="@{/moderacion/lista}">Ir a moderación</a>
+            </div>
+
+            <!-- Cabecera con la imagen horizontal -->
+            <section class="ficha-cabeza">
+                <div th:replace="~{fragments/layout :: banner(${juego}, 'ficha-fondo')}"></div>
+                <div class="ficha-velo"></div>
+                <div class="ficha-cabeza-texto">
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        <span class="etiqueta" th:each="c : ${juego.categorias}" th:text="${c.nombre}">Cat</span>
+                    </div>
+                    <h2 class="hero-titulo" th:text="${juego.titulo}">Juego</h2>
+                    <p class="hero-estudio mb-2" th:text="${juego.estudio.nombre} + ' · ' + ${juego.estudio.pais}">Estudio</p>
+                    <div class="hero-valoracion" th:if="${valoracion != null}">
+                        <span th:replace="~{fragments/layout :: estrellas(${valoracion.llenas})}"></span>
+                        <b th:text="${valoracion.texto}">4.5</b>
+                        <a class="enlace" href="#resenas" th:text="${valoracion.cantidad} + ' reseñas'">3 reseñas</a>
+                    </div>
+                    <span class="texto-suave" th:if="${valoracion == null}">Aún no tiene reseñas</span>
+                </div>
+            </section>
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="panel">
+                        <h2 class="seccion-titulo">Acerca de este juego</h2>
+                        <p class="descripcion mb-0" th:text="${juego.descripcion}">Descripción</p>
+                    </div>
+
+                    <!-- ============ RESEÑAS (HU-13) ============ -->
+                    <section class="panel mt-4" id="resenas">
+                        <div class="panel-cabeza">
+                            <h2 class="seccion-titulo mb-0"><i class="bi bi-chat-square-quote-fill"></i> Reseñas de jugadores</h2>
+                            <a th:if="${loTiene}" class="btn btn-vortex btn-sm" th:href="@{/resenas/nuevo(juegoId=${juego.id})}">
+                                <i class="bi bi-pencil-square"></i> <span th:text="${miResena == null} ? 'Escribir reseña' : 'Editar mi reseña'">Escribir</span></a>
+                        </div>
+
+                        <div class="resumen-resenas" th:if="${valoracion != null}">
+                            <div class="resumen-nota">
+                                <b th:text="${valoracion.texto}">4.5</b>
+                                <span th:replace="~{fragments/layout :: estrellas(${valoracion.llenas})}"></span>
+                                <small class="texto-suave" th:text="${valoracion.cantidad} + ' reseñas'">3 reseñas</small>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="barra-fila barra-estrellas" th:each="n : ${#numbers.sequence(5, 1, -1)}">
+                                    <span class="barra-nombre" th:text="${n} + ' ★'">5 ★</span>
+                                    <div class="barra-pista"><div class="barra-relleno" th:style="'width:' + ${barras[n]} + '%'"></div></div>
+                                    <span class="barra-valor" th:text="${conteo[n]}">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="nota-sprint" th:if="${esCliente and !loTiene}">
+                            <i class="bi bi-info-circle"></i> Solo quienes compraron el juego pueden reseñarlo.</p>
+                        <p class="nota-sprint" th:if="${miResena != null and !miResena.visible}">
+                            <i class="bi bi-eye-slash"></i> Tu reseña fue ocultada por un Moderador: <span th:text="${miResena.motivoOculta}">motivo</span></p>
+
+                        <article class="resena" th:each="r : ${resenas}">
+                            <span class="perfil-avatar perfil-avatar-sm" th:text="${#strings.substring(r.usuario.nombre, 0, 1)}">A</span>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <b th:text="${r.usuario.nombre}">Cliente</b>
+                                    <span th:replace="~{fragments/layout :: estrellas(${r.calificacion})}"></span>
+                                    <small class="texto-suave" th:text="${#temporals.format(r.fecha, 'dd/MM/yyyy')}">fecha</small>
+                                    <span class="etiqueta" th:if="${yo != null and r.usuario.id == yo.id}">Tu reseña</span>
+                                </div>
+                                <p class="mb-0 mt-1" th:text="${r.comentario}">Comentario</p>
+                            </div>
+                        </article>
+                        <div class="vacio vacio-chico" th:if="${resenas.isEmpty()}">
+                            <i class="bi bi-chat-square-dots"></i>
+                            <p>Nadie ha reseñado este juego todavía.</p>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="panel ficha-compra">
+                        <div th:replace="~{fragments/layout :: portada(${juego}, 'portada-ficha')}"></div>
+                        <dl class="datos mt-3">
+                            <dt>Lanzamiento</dt><dd th:text="${#temporals.format(juego.fechaLanzamiento, 'dd/MM/yyyy')}">01/01/2026</dd>
+                            <dt>Clasificación</dt><dd><span class="edad" th:text="'+' + ${juego.edadMinima}">+12</span></dd>
+                            <dt>Estudio</dt><dd th:text="${juego.estudio.nombre}">Estudio</dd>
+                        </dl>
+                        <div class="caja-precio">
+                            <span class="precio precio-grande" th:text="${juego.gratis} ? 'Gratis' : '$ ' + ${#numbers.formatInteger(juego.precio, 1, 'POINT')}">$0</span>
+
+                            <!-- Cliente que ya lo compro -->
+                            <a th:if="${loTiene}" class="btn btn-exito btn-lg" th:href="@{/biblioteca}">
+                                <i class="bi bi-check2-circle"></i> En tu biblioteca</a>
+
+                            <!-- Cliente: agregar al carrito o ir al carrito -->
+                            <th:block th:if="${esCliente and !loTiene and !vistaPrevia}">
+                                <a th:if="${enCarrito}" class="btn btn-fantasma btn-lg" th:href="@{/carrito}">
+                                    <i class="bi bi-cart-check"></i> Ya está en tu carrito</a>
+                                <form th:unless="${enCarrito}" class="d-flex flex-wrap gap-2" th:action="@{/carrito/agregar/{id}(id=${juego.id})}" method="post">
+                                    <button type="submit" class="btn btn-vortex btn-lg">
+                                        <i class="bi bi-cart-plus"></i> <span th:text="${juego.gratis} ? 'Obtener gratis' : 'Agregar al carrito'">Agregar</span></button>
+                                    <button type="submit" name="ir" value="carrito" class="btn btn-fantasma btn-lg">Comprar ahora</button>
+                                </form>
+                            </th:block>
+
+                            <!-- Visitante sin sesion -->
+                            <a th:if="${yo == null}" class="btn btn-vortex btn-lg" th:href="@{/login(volver=${'/catalogo/juego/' + juego.id})}">
+                                <i class="bi bi-box-arrow-in-right"></i> Inicia sesión para comprar</a>
+                        </div>
+                        <p class="nota-sprint" th:if="${yo != null and !esCliente}">
+                            <i class="bi bi-info-circle"></i> Solo las cuentas de Cliente pueden comprar juegos.</p>
+                        <p class="nota-sprint mb-0" th:if="${!juego.gratis}">
+                            <i class="bi bi-arrow-counterclockwise"></i> Reembolso disponible durante 14 días después de la compra.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Juegos relacionados -->
+            <section class="bloque mt-4" th:if="${!relacionados.isEmpty()}">
+                <div class="bloque-cabeza">
+                    <h2 class="seccion-titulo mb-0"><i class="bi bi-collection"></i> También te puede gustar</h2>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6 col-md-3" th:each="j : ${relacionados}">
+                        <a th:replace="~{fragments/layout :: tarjeta(${j})}"></a>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

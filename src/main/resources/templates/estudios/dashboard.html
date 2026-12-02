@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Estudios')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Estudios', 'Desarrolladores que publican en VORTEX')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+            <div class="acciones-cabeza">
+                <a class="btn btn-vortex" th:href="@{/estudios/nuevo}"><i class="bi bi-plus-lg"></i> Nuevo estudio</a>
+                <a class="btn btn-fantasma" th:href="@{/estudios/lista}"><i class="bi bi-list-ul"></i> Ver listado</a>
+            </div>
+
+            <section class="indicadores">
+                <div class="indicador"><i class="bi bi-building-fill"></i>
+                    <span class="indicador-num" th:text="${total}">0</span><span class="indicador-txt">Estudios</span></div>
+                <div class="indicador"><i class="bi bi-globe-americas"></i>
+                    <span class="indicador-num" th:text="${paises}">0</span><span class="indicador-txt">Países</span></div>
+            </section>
+
+            <section class="panel">
+                <h2 class="seccion-titulo">Juegos por estudio <span class="relacion">Juego @ManyToOne Estudio</span></h2>
+                <div class="barras" th:if="${!estudios.isEmpty()}">
+                    <div class="barra-fila" th:each="e : ${estudios}">
+                        <span class="barra-nombre" th:text="${e.nombre}">Estudio</span>
+                        <div class="barra-pista">
+                            <div class="barra-relleno" th:style="'width:' + (${maximo} == 0 ? 0 : ${conteo[e.id]} * 100 / ${maximo}) + '%'"></div>
+                        </div>
+                        <span class="barra-valor" th:text="${conteo[e.id]}">0</span>
+                    </div>
+                </div>
+                <p class="texto-suave mb-0" th:if="${estudios.isEmpty()}">No hay estudios.</p>
+            </section>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

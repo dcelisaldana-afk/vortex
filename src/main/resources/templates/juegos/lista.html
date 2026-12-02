@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Listado de juegos')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Listado de juegos', ${puedeEditar} ? 'Edita o elimina los juegos' : 'Consulta de solo lectura')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <div class="barra-lista">
+                <form class="d-flex flex-grow-1 gap-2 flex-wrap" th:action="@{/juegos/lista}" method="get">
+                    <div class="filtro-buscar flex-grow-1">
+                        <i class="bi bi-search"></i>
+                        <input type="search" name="q" class="form-control" th:value="${q}" placeholder="Buscar por título o estudio" aria-label="Buscar juego">
+                    </div>
+                    <select name="estado" class="form-select w-auto" aria-label="Estado de moderación" data-enviar-al-cambiar>
+                        <option value="">Todos los estados</option>
+                        <option value="APROBADO" th:selected="${estado == 'APROBADO'}">Aprobados</option>
+                        <option value="PENDIENTE" th:selected="${estado == 'PENDIENTE'}">Pendientes</option>
+                        <option value="RECHAZADO" th:selected="${estado == 'RECHAZADO'}">Rechazados</option>
+                    </select>
+                </form>
+                <a class="btn btn-vortex" th:if="${puedeEditar}" th:href="@{/juegos/nuevo}"><i class="bi bi-plus-lg"></i> Registrar juego</a>
+            </div>
+
+            <div class="panel p-0" th:if="${!juegos.isEmpty()}">
+                <div class="table-responsive">
+                    <table class="table tabla-vortex align-middle mb-0">
+                        <thead>
+                        <tr><th>Juego</th><th>Estudio</th><th>Categorías</th><th class="text-end">Precio</th><th class="text-center">Edad</th><th>Lanzamiento</th><th>Estado</th><th class="text-end" th:if="${puedeEditar}">Acciones</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="j : ${juegos}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div th:replace="~{fragments/layout :: portada(${j}, 'portada-mini')}"></div>
+                                    <div class="min-w-0">
+                                        <a class="enlace-fila" th:href="@{/catalogo/juego/{id}(id=${j.id})}" th:text="${j.titulo}">Juego</a>
+                                        <i class="bi bi-star-fill text-warning ms-1" th:if="${j.destacado}" title="Destacado"></i>
+                                    </div>
+                                </div>
+                            </td>
+                            <td th:text="${j.estudio.nombre}">Estudio</td>
+                            <td><span class="etiqueta me-1" th:each="c : ${j.categorias}" th:text="${c.nombre}">Cat</span></td>
+                            <td class="text-end text-nowrap precio" th:text="${j.gratis} ? 'Gratis' : '$ ' + ${#numbers.formatInteger(j.precio, 1, 'POINT')}">$0</td>
+                            <td class="text-center"><span class="edad" th:text="'+' + ${j.edadMinima}">+12</span></td>
+                            <td class="text-nowrap" th:text="${#temporals.format(j.fechaLanzamiento, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td><span class="estado" th:classappend="${j.estado == 'APROBADO'} ? 'estado-on' : (${j.estado == 'RECHAZADO'} ? 'estado-off' : 'estado-pendiente')"
+                                      th:text="${j.estado}" th:title="${j.motivoRechazo}">APROBADO</span></td>
+                            <td class="text-end text-nowrap" th:if="${puedeEditar}">
+                                <a class="btn-icono" th:href="@{/juegos/editar/{id}(id=${j.id})}" title="Editar"><i class="bi bi-pencil"></i></a>
+                                <button type="button" class="btn-icono btn-icono-peligro" title="Eliminar" data-bs-toggle="modal" data-bs-target="#modalEliminar"
+                                        th:attr="data-url=@{/juegos/eliminar/{id}(id=${j.id})},data-nombre=${j.titulo}"><i class="bi bi-trash3"></i></button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="texto-suave mt-2" th:if="${!juegos.isEmpty()}" th:text="${encontrados} + ' juego(s) · página ' + ${pagina} + ' de ' + ${paginas}">0</p>
+            <nav th:replace="~{fragments/layout :: paginacion(${pagina}, ${paginas})}"></nav>
+
+            <div class="vacio" th:if="${juegos.isEmpty()}">
+                <i class="bi bi-controller"></i>
+                <h2 class="h5" th:text="${q.isEmpty()} ? 'No hay juegos registrados' : 'Ningún juego coincide con la búsqueda'">Sin juegos</h2>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modalEliminar}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

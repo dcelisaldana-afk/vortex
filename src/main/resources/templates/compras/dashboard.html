@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${yo.rolCodigo == 'CLIENTE' ? 'Mis compras' : 'Ventas'})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior(${yo.rolCodigo == 'CLIENTE' ? 'Mis compras' : 'Ventas'}, ${yo.rolCodigo == 'CLIENTE' ? 'Resumen de lo que has comprado' : 'Resumen de las compras de todos los clientes'})}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+            <div class="acciones-cabeza">
+                <a class="btn btn-vortex" th:if="${yo.rolCodigo == 'CLIENTE'}" th:href="@{/carrito}"><i class="bi bi-cart3"></i> Ir al carrito</a>
+                <a class="btn btn-fantasma" th:href="@{/compras/lista}"><i class="bi bi-list-ul"></i> Ver historial</a>
+            </div>
+
+            <section class="indicadores">
+                <div class="indicador"><i class="bi bi-receipt"></i>
+                    <span class="indicador-num" th:text="${cantidad}">0</span>
+                    <span class="indicador-txt" th:text="${yo.rolCodigo == 'CLIENTE'} ? 'Compras' : 'Compras registradas'">Compras</span></div>
+                <div class="indicador"><i class="bi bi-cash-stack"></i>
+                    <span class="indicador-num indicador-num-sm" th:text="'$ ' + ${#numbers.formatInteger(total, 1, 'POINT')}">$0</span>
+                    <span class="indicador-txt" th:text="${yo.rolCodigo == 'CLIENTE'} ? 'Total gastado' : 'Total vendido'">Total</span></div>
+                <div class="indicador"><i class="bi bi-controller"></i>
+                    <span class="indicador-num" th:text="${juegosVendidos}">0</span>
+                    <span class="indicador-txt" th:text="${yo.rolCodigo == 'CLIENTE'} ? 'Juegos comprados' : 'Juegos vendidos'">Juegos</span></div>
+                <div class="indicador"><i class="bi bi-calculator"></i>
+                    <span class="indicador-num indicador-num-sm" th:text="'$ ' + ${#numbers.formatInteger(promedio, 1, 'POINT')}">$0</span>
+                    <span class="indicador-txt">Valor promedio por compra</span></div>
+            </section>
+
+            <div class="row g-4">
+                <!-- Grafica de los ultimos 7 dias -->
+                <section class="col-xl-7">
+                    <div class="panel h-100">
+                        <h2 class="seccion-titulo">Últimos 7 días (COP)</h2>
+                        <div class="columnas" role="img" aria-label="Valor de las compras por día en los últimos 7 días">
+                            <div class="columna" th:each="d : ${porDia}">
+                                <span class="columna-valor" th:text="${d.value == 0} ? '' : '$' + ${#numbers.formatInteger(d.value / 1000, 1, 'POINT')} + 'k'">$0</span>
+                                <div class="columna-pista">
+                                    <div class="columna-relleno" th:style="'height:' + (${maximoDia} == 0 ? 0 : ${d.value} * 100 / ${maximoDia}) + '%'"></div>
+                                </div>
+                                <span class="columna-dia" th:text="${#temporals.format(d.key, 'EEE dd')}">lun 01</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mas vendidos (Administrador y Soporte) o compras recientes (Cliente) -->
+                <section class="col-xl-5">
+                    <div class="panel h-100" th:if="${masVendidos != null}">
+                        <h2 class="seccion-titulo">Juegos más vendidos</h2>
+                        <div class="fila-juego" th:each="fila, it : ${masVendidos}">
+                            <span class="posicion" th:text="${it.count}">1</span>
+                            <span class="flex-grow-1 text-truncate" th:text="${fila[0]}">Juego</span>
+                            <span class="texto-suave text-nowrap" th:text="${fila[1]} + ' u.'">0 u.</span>
+                            <b class="text-nowrap" th:text="'$ ' + ${#numbers.formatInteger(fila[2], 1, 'POINT')}">$0</b>
+                        </div>
+                        <p class="texto-suave mb-0" th:if="${masVendidos.isEmpty()}">Todavía no hay ventas.</p>
+                    </div>
+                    <div class="panel h-100" th:if="${masVendidos == null}">
+                        <h2 class="seccion-titulo">Compras recientes</h2>
+                        <a class="fila-juego enlace-limpio" th:each="c : ${recientes}" th:href="@{/compras/{id}(id=${c.id})}">
+                            <i class="bi bi-receipt texto-suave"></i>
+                            <span class="flex-grow-1">
+                                <b class="d-block" th:text="${c.referencia}">VX-</b>
+                                <small class="texto-suave" th:text="${#temporals.format(c.fecha, 'dd/MM/yyyy HH:mm')} + ' · ' + ${c.cantidadJuegos} + ' juego(s)'">fecha</small>
+                            </span>
+                            <b class="text-nowrap" th:text="${c.total == 0} ? 'Gratis' : '$ ' + ${#numbers.formatInteger(c.total, 1, 'POINT')}">$0</b>
+                        </a>
+                        <p class="texto-suave mb-0" th:if="${recientes.isEmpty()}">Aún no has comprado juegos.</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

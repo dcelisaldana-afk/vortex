@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Carrito')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Carrito', 'Revisa tus juegos antes de pagar')}"></header>
+        <main class="zona zona-media">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+            <div class="aviso aviso-info" th:if="${!quitados.isEmpty()}">
+                <i class="bi bi-info-circle-fill"></i>
+                <span class="flex-grow-1">Quitamos del carrito lo que ya tienes en tu biblioteca:
+                    <b th:text="${#strings.listJoin(quitados, ', ')}">juego</b>.</span>
+            </div>
+
+            <div class="row g-4" th:if="${!juegos.isEmpty()}">
+                <!-- Juegos del carrito -->
+                <section class="col-lg-8">
+                    <div class="panel p-0">
+                        <div class="fila-carrito" th:each="j : ${juegos}">
+                            <div th:replace="~{fragments/layout :: portada(${j}, 'portada-carrito')}"></div>
+                            <div class="flex-grow-1 min-w-0">
+                                <a class="enlace-fila d-block text-truncate" th:href="@{/catalogo/juego/{id}(id=${j.id})}" th:text="${j.titulo}">Juego</a>
+                                <small class="texto-suave d-block" th:text="${j.estudio.nombre}">Estudio</small>
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                    <span class="etiqueta" th:each="c : ${j.categorias}" th:text="${c.nombre}">Cat</span>
+                                </div>
+                            </div>
+                            <span class="precio text-nowrap" th:text="${j.gratis} ? 'Gratis' : '$ ' + ${#numbers.formatInteger(j.precio, 1, 'POINT')}">$0</span>
+                            <form th:action="@{/carrito/quitar/{id}(id=${j.id})}" method="post">
+                                <button type="submit" class="btn-icono btn-icono-peligro" title="Quitar del carrito" aria-label="Quitar del carrito"><i class="bi bi-x-lg"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
+                        <a class="enlace-suave" th:href="@{/catalogo}"><i class="bi bi-arrow-left"></i> Seguir comprando</a>
+                        <form th:action="@{/carrito/vaciar}" method="post">
+                            <button type="submit" class="btn btn-fantasma btn-sm"><i class="bi bi-trash3"></i> Vaciar carrito</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Resumen -->
+                <aside class="col-lg-4">
+                    <div class="panel resumen-compra">
+                        <h2 class="seccion-titulo">Resumen</h2>
+                        <div class="resumen-linea"><span th:text="${#lists.size(juegos)} + (${#lists.size(juegos) == 1} ? ' juego' : ' juegos')">0 juegos</span>
+                            <span th:text="'$ ' + ${#numbers.formatInteger(total, 1, 'POINT')}">$0</span></div>
+                        <div class="resumen-linea resumen-total"><span>Total</span>
+                            <span th:text="${total == 0} ? 'Gratis' : '$ ' + ${#numbers.formatInteger(total, 1, 'POINT')}">$0</span></div>
+                        <a class="btn btn-vortex btn-lg w-100 mt-3" th:href="@{/compras/nuevo}">
+                            <i class="bi bi-lock-fill"></i> Continuar al pago</a>
+                        <p class="nota-sprint text-center"><i class="bi bi-shield-check"></i> Pago simulado: no se cobra dinero real.</p>
+                    </div>
+                </aside>
+            </div>
+
+            <div class="vacio" th:if="${juegos.isEmpty()}">
+                <i class="bi bi-cart-x"></i>
+                <h2 class="h5">Tu carrito está vacío</h2>
+                <p>Explora la tienda y agrega los juegos que quieras.</p>
+                <a class="btn btn-vortex" th:href="@{/catalogo}">Ir a la tienda</a>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

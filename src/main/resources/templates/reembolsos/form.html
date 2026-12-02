@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Solicitar reembolso')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Solicitar reembolso', 'Compras pagadas de los últimos 14 días')}"></header>
+        <main class="zona zona-angosta">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <div class="aviso aviso-error" th:if="${error != null}">
+                <i class="bi bi-exclamation-octagon-fill"></i><span class="flex-grow-1" th:text="${error}">Error</span>
+            </div>
+            <form class="panel" th:action="@{/reembolsos/solicitar}" method="post" novalidate>
+                <fieldset class="mb-3">
+                    <legend class="form-label">Compra *</legend>
+                    <label class="opcion-compra" th:each="c : ${compras}">
+                        <input type="radio" name="compraId" th:value="${c.id}" th:checked="${c.id == compraSel}" required>
+                        <span class="opcion-compra-caja">
+                            <span class="flex-grow-1 min-w-0">
+                                <b class="d-block"><code th:text="${c.referencia}">VX</code> · <span th:text="${#temporals.format(c.fecha, 'dd/MM/yyyy')}">fecha</span></b>
+                                <small class="texto-suave d-block text-truncate">
+                                    <span th:each="d, di : ${c.detalles}" th:text="${d.juego.titulo} + (${di.last} ? '' : ', ')">Juego</span>
+                                </small>
+                                <small class="texto-suave" th:text="'Plazo hasta el ' + ${#temporals.format(c.fecha.plusDays(14), 'dd/MM/yyyy')}">plazo</small>
+                            </span>
+                            <span class="precio" th:text="'$ ' + ${#numbers.formatInteger(c.total, 1, 'POINT')}">$0</span>
+                        </span>
+                    </label>
+                </fieldset>
+                <div class="mb-3">
+                    <label for="motivo" class="form-label">Motivo *</label>
+                    <select id="motivo" name="motivo" class="form-select" required>
+                        <option value="">Elige el motivo</option>
+                        <option th:each="m : ${motivos}" th:value="${m}" th:text="${m}" th:selected="${m == motivoSel}">Motivo</option>
+                    </select>
+                </div>
+                <div class="mb-1">
+                    <label for="detalle" class="form-label">Detalle <small class="texto-suave">(obligatorio si eliges «Otro motivo», máximo 500)</small></label>
+                    <textarea id="detalle" name="detalle" class="form-control" rows="4" maxlength="500" data-contador="cuentaDetalle" th:text="${detalle}"
+                              placeholder="Cuéntale a Soporte qué pasó"></textarea>
+                    <small class="texto-suave"><span id="cuentaDetalle">0</span>/500</small>
+                </div>
+                <p class="nota-sprint"><i class="bi bi-info-circle"></i> Si se aprueba, los juegos de la compra salen de tu biblioteca. La respuesta llega a tu correo.</p>
+                <div class="botonera">
+                    <a class="btn btn-fantasma" th:href="@{/reembolsos}">Cancelar</a>
+                    <button type="submit" class="btn btn-vortex" data-un-clic><i class="bi bi-send"></i> Enviar solicitud</button>
+                </div>
+            </form>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

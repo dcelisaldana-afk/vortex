@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Auditoría')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Auditoría', 'Quién hizo qué y cuándo en VORTEX')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <div class="acciones-cabeza">
+                <a class="btn btn-vortex" th:href="@{/auditoria/lista}"><i class="bi bi-journal-text"></i> Ver registro completo</a>
+                <a class="btn btn-fantasma" th:href="@{/auditoria/rendimiento}"><i class="bi bi-speedometer2"></i> Rendimiento</a>
+            </div>
+            <section class="indicadores">
+                <div class="indicador indicador-destacado"><i class="bi bi-journal-text"></i>
+                    <span class="indicador-num" th:text="${total}">0</span><span class="indicador-txt">Acciones registradas</span></div>
+                <div class="indicador"><i class="bi bi-calendar-day"></i>
+                    <span class="indicador-num" th:text="${hoy}">0</span><span class="indicador-txt">Acciones hoy</span></div>
+                <div class="indicador"><i class="bi bi-box-arrow-in-right"></i>
+                    <span class="indicador-num" th:text="${loginsHoy}">0</span><span class="indicador-txt">Inicios de sesión hoy</span></div>
+                <a class="indicador" th:href="@{/auditoria/lista(accion='ACCESO_DENEGADO')}"><i class="bi bi-shield-exclamation"></i>
+                    <span class="indicador-num" th:text="${denegadosSemana}">0</span><span class="indicador-txt">Intentos fallidos o denegados (7 días)</span></a>
+            </section>
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <section class="panel h-100">
+                        <h2 class="seccion-titulo">Acciones más frecuentes</h2>
+                        <div class="barras">
+                            <a class="barra-fila enlace-limpio" th:each="f : ${porAccion}" th:href="@{/auditoria/lista(accion=${f[0]})}">
+                                <span class="barra-nombre"><span class="accion" th:classappend="'accion-' + ${#strings.toLowerCase(#strings.substringBefore(f[0] + '_', '_'))}" th:text="${f[0]}">LOGIN</span></span>
+                                <div class="barra-pista"><div class="barra-relleno" th:style="'width:' + ${f[1] * 100 / mayor} + '%'"></div></div>
+                                <span class="barra-valor" th:text="${f[1]}">0</span>
+                            </a>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-lg-7">
+                    <section class="panel h-100">
+                        <div class="panel-cabeza">
+                            <h2 class="seccion-titulo mb-0">Últimas acciones</h2>
+                            <a class="enlace" th:href="@{/auditoria/lista}">Ver todas <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                        <div class="linea-tiempo">
+                            <div class="evento" th:each="a : ${recientes}">
+                                <span class="accion" th:classappend="'accion-' + ${a.grupo}" th:text="${a.accion}">LOGIN</span>
+                                <div class="min-w-0 flex-grow-1">
+                                    <small class="d-block text-truncate" th:text="${a.detalle}">detalle</small>
+                                    <small class="texto-suave" th:text="${a.usuario} + ' · ' + ${#temporals.format(a.fecha, 'dd/MM HH:mm:ss')}">usuario</small>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

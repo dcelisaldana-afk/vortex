@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Iniciar sesión')}"></head>
+<body class="pantalla-acceso">
+<main class="acceso">
+    <section class="acceso-arte" aria-hidden="true">
+        <div class="remolino"></div>
+        <div class="acceso-arte-texto">
+            <span class="marca marca-grande"><span class="marca-logo"><i class="bi bi-hurricane"></i></span> VORTEX</span>
+            <p>Tu biblioteca de juegos digitales, en un solo lugar.</p>
+        </div>
+    </section>
+
+    <section class="acceso-form">
+        <div class="acceso-caja">
+            <h1 class="titulo-exo">Iniciar sesión</h1>
+            <p class="texto-suave">Entra con el correo y la contraseña de tu cuenta.</p>
+
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+            <div class="aviso aviso-error" th:if="${error != null}" role="alert">
+                <i class="bi bi-exclamation-octagon-fill"></i><span th:text="${error}">Error</span>
+            </div>
+
+            <form th:action="@{/login}" method="post" novalidate>
+                <input type="hidden" name="volver" th:value="${volver}">
+                <div class="mb-3">
+                    <label for="correo" class="form-label">Correo</label>
+                    <input type="email" id="correo" name="correo" class="form-control" th:value="${correo}"
+                           autocomplete="username" required autofocus placeholder="tu@correo.com">
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Contraseña</label>
+                    <div class="campo-clave">
+                        <input type="password" id="password" name="password" class="form-control"
+                               autocomplete="current-password" required>
+                        <button type="button" class="ver-clave" data-ver-clave="password" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-vortex w-100 btn-lg">Entrar</button>
+            </form>
+
+            <p class="text-center mt-4 mb-2 texto-suave">¿No tienes cuenta? <a class="enlace" th:href="@{/registro}">Crear cuenta</a></p>
+            <p class="text-center"><a class="enlace-suave" th:href="@{/catalogo}"><i class="bi bi-arrow-left"></i> Volver a la tienda</a></p>
+
+            <details class="cuentas-prueba">
+                <summary>Cuentas de prueba (clave: Vortex2026)</summary>
+                <ul>
+                    <li><code>admin@vortex.com</code> Administrador</li>
+                    <li><code>cliente@vortex.com</code> Cliente</li>
+                    <li><code>publicador@vortex.com</code> Publicador</li>
+                    <li><code>moderador@vortex.com</code> Moderador</li>
+                    <li><code>soporte@vortex.com</code> Soporte</li>
+                </ul>
+            </details>
+        </div>
+    </section>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

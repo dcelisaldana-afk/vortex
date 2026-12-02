@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Moderación')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Moderación', 'Juegos nuevos por aprobar y reseñas ocultas')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <div class="acciones-cabeza">
+                <a class="btn btn-vortex" th:href="@{/moderacion/lista}"><i class="bi bi-shield-check"></i> Revisar cola</a>
+                <a class="btn btn-fantasma" th:href="@{/resenas/lista}"><i class="bi bi-chat-square-quote"></i> Moderar reseñas</a>
+            </div>
+            <section class="indicadores">
+                <a class="indicador indicador-destacado" th:href="@{/moderacion/lista(estado='PENDIENTE')}"><i class="bi bi-hourglass-split"></i>
+                    <span class="indicador-num" th:text="${pendientes}">0</span><span class="indicador-txt">Pendientes de revisión</span></a>
+                <a class="indicador" th:href="@{/moderacion/lista(estado='APROBADO')}"><i class="bi bi-check2-circle"></i>
+                    <span class="indicador-num" th:text="${aprobados}">0</span><span class="indicador-txt">Aprobados (en la tienda)</span></a>
+                <a class="indicador" th:href="@{/moderacion/lista(estado='RECHAZADO')}"><i class="bi bi-x-octagon"></i>
+                    <span class="indicador-num" th:text="${rechazados}">0</span><span class="indicador-txt">Rechazados</span></a>
+                <a class="indicador" th:href="@{/resenas/lista(estado='ocultas')}"><i class="bi bi-eye-slash"></i>
+                    <span class="indicador-num" th:text="${resenasOcultas}">0</span><span class="indicador-txt">Reseñas ocultas</span></a>
+            </section>
+            <section class="panel">
+                <div class="panel-cabeza">
+                    <h2 class="seccion-titulo mb-0">Primeros en la cola</h2>
+                    <a class="enlace" th:href="@{/moderacion/lista}">Ver cola completa <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="fila-juego" th:each="j : ${cola}">
+                    <div th:replace="~{fragments/layout :: portada(${j}, 'portada-mini')}"></div>
+                    <div class="flex-grow-1 min-w-0">
+                        <a class="enlace-fila" th:href="@{/catalogo/juego/{id}(id=${j.id})}" th:text="${j.titulo}">Juego</a>
+                        <small class="d-block texto-suave" th:text="${j.estudio.nombre} + ' · enviado el ' + ${#temporals.format(j.fechaPublicacion, 'dd/MM/yyyy HH:mm')}">Estudio</small>
+                    </div>
+                    <span class="estado estado-pendiente">Pendiente</span>
+                </div>
+                <div class="vacio vacio-chico" th:if="${cola.isEmpty()}">
+                    <i class="bi bi-emoji-smile"></i>
+                    <p>No hay juegos esperando revisión.</p>
+                </div>
+            </section>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

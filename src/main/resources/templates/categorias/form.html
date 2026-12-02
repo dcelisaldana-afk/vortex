@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${categoria.id == null ? 'Nueva categoría' : 'Editar categoría'})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior(${categoria.id == null ? 'Nueva categoría' : 'Editar categoría'}, 'Los campos con * son obligatorios')}"></header>
+        <main class="zona zona-angosta">
+            <form class="panel" th:action="@{/categorias/guardar}" th:object="${categoria}" method="post" novalidate>
+                <input type="hidden" th:field="*{id}">
+                <div class="mb-3">
+                    <label for="nombre" class="form-label">Nombre *</label>
+                    <input type="text" id="nombre" class="form-control" th:field="*{nombre}" th:errorclass="is-invalid" maxlength="40" placeholder="Ej: Plataformas">
+                    <div class="invalid-feedback" th:errors="*{nombre}">Error</div>
+                </div>
+                <div class="mb-1">
+                    <label for="descripcion" class="form-label">Descripción</label>
+                    <textarea id="descripcion" class="form-control" rows="3" th:field="*{descripcion}" th:errorclass="is-invalid" maxlength="200"></textarea>
+                    <div class="invalid-feedback" th:errors="*{descripcion}">Error</div>
+                </div>
+                <div class="botonera">
+                    <a class="btn btn-fantasma" th:href="@{/categorias/lista}">Cancelar</a>
+                    <button type="submit" class="btn btn-vortex"><i class="bi bi-check2"></i> Guardar</button>
+                </div>
+            </form>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

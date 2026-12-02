@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body class="pantalla-acceso">
+<main class="pagina-error">
+    <div class="error-codigo">500</div>
+    <h1 class="titulo-exo">Algo salió mal</h1>
+    <p class="texto-suave">Ocurrió un error en el servidor. Revisa la consola de Spring Tools para ver el detalle.</p>
+    <a class="btn btn-vortex" th:href="@{/catalogo}">Ir a la tienda</a>
+</main>
+</body>
+</html>

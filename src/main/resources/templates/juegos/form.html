@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${juego.id == null ? 'Registrar juego' : 'Editar juego'})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior(${juego.id == null ? 'Registrar juego' : 'Editar juego'}, 'Los campos con * son obligatorios')}"></header>
+        <main class="zona zona-media">
+            <form th:action="@{/juegos/guardar}" th:object="${juego}" method="post" novalidate>
+                <input type="hidden" th:field="*{id}">
+
+                <!-- Sprint 3 - HU-12: estado de moderacion -->
+                <div class="aviso aviso-error" th:if="${juego.estado == 'RECHAZADO' and juego.id != null}" role="alert">
+                    <i class="bi bi-x-octagon-fill"></i>
+                    <span class="flex-grow-1">El Moderador rechazó este juego: <b th:text="${juego.motivoRechazo}">motivo</b>. Corrige y guarda para enviarlo otra vez a revisión.</span>
+                </div>
+                <div class="aviso aviso-info" th:if="${yo.rolCodigo == 'PUBLICADOR' and juego.id == null}">
+                    <i class="bi bi-shield-check"></i>
+                    <span class="flex-grow-1">Los juegos nuevos quedan <b>pendientes</b> hasta que un Moderador los apruebe; mientras tanto no aparecen en la tienda.</span>
+                </div>
+
+                <div class="aviso aviso-error" th:if="${#fields.hasGlobalErrors()}" role="alert">
+                    <i class="bi bi-exclamation-octagon-fill"></i>
+                    <span class="flex-grow-1"><span class="d-block" th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</span></span>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <section class="panel">
+                            <h2 class="seccion-titulo">Información del juego</h2>
+                            <div class="mb-3">
+                                <label for="titulo" class="form-label">Título *</label>
+                                <input type="text" id="titulo" class="form-control" th:field="*{titulo}" th:errorclass="is-invalid" maxlength="80">
+                                <div class="invalid-feedback" th:errors="*{titulo}">Error</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="descripcion" class="form-label">Descripción *</label>
+                                <textarea id="descripcion" class="form-control" rows="5" th:field="*{descripcion}" th:errorclass="is-invalid" maxlength="2000"
+                                          data-contador="contadorDescripcion"></textarea>
+                                <div class="invalid-feedback" th:errors="*{descripcion}">Error</div>
+                                <div class="form-text texto-suave"><span id="contadorDescripcion">0</span>/2000 caracteres (mínimo 20)</div>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label for="precio" class="form-label">Precio (COP) *</label>
+                                    <input type="number" id="precio" class="form-control" th:field="*{precio}" th:errorclass="is-invalid" min="0" max="1000000" step="100">
+                                    <div class="invalid-feedback" th:errors="*{precio}">Error</div>
+                                    <div class="form-text texto-suave">0 = gratis</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="fechaLanzamiento" class="form-label">Lanzamiento *</label>
+                                    <input type="date" id="fechaLanzamiento" class="form-control" th:field="*{fechaLanzamiento}" th:errorclass="is-invalid">
+                                    <div class="invalid-feedback" th:errors="*{fechaLanzamiento}">Error</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="edadMinima" class="form-label">Clasificación *</label>
+                                    <select id="edadMinima" class="form-select" th:field="*{edadMinima}" th:errorclass="is-invalid">
+                                        <option th:each="e : ${clasificaciones}" th:value="${e}" th:text="'+' + ${e} + ' años'">+12</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:errors="*{edadMinima}">Error</div>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <label for="imagenUrl" class="form-label">URL de la portada (opcional)</label>
+                                <input type="text" id="imagenUrl" class="form-control" th:field="*{imagenUrl}" th:errorclass="is-invalid" maxlength="300" placeholder="https://...">
+                                <div class="invalid-feedback" th:errors="*{imagenUrl}">Error</div>
+                                <div class="form-text texto-suave">Imagen vertical (3:4). Acepta https://... o una imagen del proyecto como /img/juegos/ecos-del-paramo.jpg. Si la dejas vacía, VORTEX dibuja una portada con el título.</div>
+                            </div>
+                            <div class="mt-3">
+                                <label for="bannerUrl" class="form-label">URL de la imagen horizontal (opcional)</label>
+                                <input type="text" id="bannerUrl" class="form-control" th:field="*{bannerUrl}" th:errorclass="is-invalid" maxlength="300" placeholder="https://... o /img/juegos/...-ancha.jpg">
+                                <div class="invalid-feedback" th:errors="*{bannerUrl}">Error</div>
+                                <div class="form-text texto-suave">Imagen 16:9 para el carrusel de la portada y la ficha del juego.</div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <section class="panel mb-4">
+                            <h2 class="seccion-titulo">Estudio <span class="relacion">@ManyToOne</span></h2>
+                            <th:block th:if="${yo.rolCodigo == 'PUBLICADOR'}">
+                                <p class="mb-0"><i class="bi bi-building"></i> <b th:text="${yo.estudioNombre}">Estudio</b></p>
+                                <p class="texto-suave small mb-0">Tus juegos se publican con tu estudio.</p>
+                            </th:block>
+                            <select th:unless="${yo.rolCodigo == 'PUBLICADOR'}" id="estudioId" name="estudioId" class="form-select" aria-label="Estudio">
+                                <option value="">Elige un estudio</option>
+                                <option th:each="e : ${estudios}" th:value="${e.id}" th:text="${e.nombre}" th:selected="${e.id == estudioSeleccionado}">Estudio</option>
+                            </select>
+                        </section>
+
+                        <section class="panel mb-4">
+                            <h2 class="seccion-titulo">Categorías <span class="relacion">@ManyToMany</span></h2>
+                            <p class="texto-suave small">Elige entre 1 y 4.</p>
+                            <div class="chips-check">
+                                <label class="chip-check" th:each="c : ${categorias}">
+                                    <input type="checkbox" name="categoriaIds" th:value="${c.id}"
+                                           th:checked="${#lists.contains(categoriasSeleccionadas, c.id)}">
+                                    <span th:text="${c.nombre}">Cat</span>
+                                </label>
+                            </div>
+                        </section>
+
+                        <section class="panel" th:if="${yo.rolCodigo == 'ADMINISTRADOR'}">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="destacado" th:field="*{destacado}">
+                                <label class="form-check-label" for="destacado">Mostrar en Destacados de la tienda</label>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <div class="botonera">
+                    <a class="btn btn-fantasma" th:href="@{/juegos/lista}">Cancelar</a>
+                    <button type="submit" class="btn btn-vortex btn-lg"><i class="bi bi-cloud-upload"></i>
+                        <span th:text="${juego.id == null} ? 'Publicar juego' : 'Guardar cambios'">Publicar</span></button>
+                </div>
+            </form>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

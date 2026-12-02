@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registro de auditoría')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Registro de acciones', 'Filtra por usuario, acción y rango de fechas')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <form class="barra-lista" th:action="@{/auditoria/lista}" method="get">
+                <div class="filtro-buscar flex-grow-1">
+                    <i class="bi bi-person"></i>
+                    <input type="search" name="usuario" class="form-control" th:value="${usuario}" placeholder="Correo del usuario" aria-label="Usuario">
+                </div>
+                <select name="accion" class="form-select w-auto" aria-label="Acción">
+                    <option value="">Todas las acciones</option>
+                    <option th:each="ac : ${acciones}" th:value="${ac}" th:text="${ac}" th:selected="${ac == accion}">LOGIN</option>
+                </select>
+                <label class="d-flex align-items-center gap-2"><span class="texto-suave">Desde</span>
+                    <input type="date" name="desde" class="form-control" th:value="${desde}"></label>
+                <label class="d-flex align-items-center gap-2"><span class="texto-suave">Hasta</span>
+                    <input type="date" name="hasta" class="form-control" th:value="${hasta}"></label>
+                <button type="submit" class="btn btn-vortex"><i class="bi bi-funnel"></i> Filtrar</button>
+                <a class="btn btn-fantasma" th:if="${filtrando}" th:href="@{/auditoria/lista}">Quitar filtros</a>
+            </form>
+            <p class="texto-suave">
+                <span th:text="${#lists.size(registros)}">0</span> registro(s)
+                <span th:if="${#lists.size(registros) == maximo}" th:text="'(se muestran los ' + ${maximo} + ' más recientes; usa los filtros para acotar)'"></span>
+            </p>
+            <div class="panel p-0" th:if="${!registros.isEmpty()}">
+                <div class="table-responsive">
+                    <table class="table tabla-vortex align-middle mb-0">
+                        <thead><tr><th>Fecha</th><th>Usuario</th><th>Rol</th><th>Acción</th><th>Detalle</th><th>IP</th></tr></thead>
+                        <tbody>
+                        <tr th:each="a : ${registros}">
+                            <td class="text-nowrap" th:text="${#temporals.format(a.fecha, 'dd/MM/yyyy HH:mm:ss')}">fecha</td>
+                            <td><a class="enlace-fila" th:href="@{/auditoria/lista(usuario=${a.usuario})}" th:text="${a.usuario}">correo</a></td>
+                            <td><small class="texto-suave" th:text="${a.rol}">ROL</small></td>
+                            <td><span class="accion" th:classappend="'accion-' + ${a.grupo}" th:text="${a.accion}">LOGIN</span></td>
+                            <td class="celda-texto" th:text="${a.detalle}">detalle</td>
+                            <td><code th:text="${a.ip} ?: '—'">ip</code></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="vacio" th:if="${registros.isEmpty()}">
+                <i class="bi bi-journal-x"></i>
+                <h2 class="h5">No hay acciones con esos filtros</h2>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

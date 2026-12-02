@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Rendimiento')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Rendimiento', 'Meta del proyecto: cada página responde en menos de 300 ms')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <div class="acciones-cabeza">
+                <form th:action="@{/auditoria/rendimiento/reiniciar}" method="post">
+                    <button type="submit" class="btn btn-fantasma"><i class="bi bi-arrow-repeat"></i> Reiniciar mediciones</button>
+                </form>
+                <a class="btn btn-fantasma" th:href="@{/catalogo}" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Abrir la tienda para medir</a>
+            </div>
+            <section class="indicadores">
+                <div class="indicador indicador-destacado"><i class="bi bi-speedometer2"></i>
+                    <span class="indicador-num" th:text="${porcentaje} + ' %'">100 %</span><span class="indicador-txt" th:text="'Solicitudes en menos de ' + ${limite} + ' ms'">Solicitudes rápidas</span></div>
+                <div class="indicador"><i class="bi bi-activity"></i>
+                    <span class="indicador-num" th:text="${solicitudes}">0</span><span class="indicador-txt">Páginas medidas</span></div>
+                <div class="indicador"><i class="bi bi-exclamation-triangle"></i>
+                    <span class="indicador-num" th:text="${incumplen}">0</span><span class="indicador-txt">Rutas con promedio ≥ 300 ms</span></div>
+                <div class="indicador"><i class="bi bi-controller"></i>
+                    <span class="indicador-num" th:text="${juegos}">0</span><span class="indicador-txt">Juegos en la base de datos</span></div>
+            </section>
+            <p class="nota-sprint"><i class="bi bi-info-circle"></i> El tiempo se toma en el servidor desde que llega la petición hasta que la página termina de generarse (controlador + consultas a MySQL + plantilla). La primera visita a cada página es más lenta porque Thymeleaf y Hibernate se “calientan”.</p>
+            <div class="panel p-0" th:if="${!rutas.isEmpty()}">
+                <div class="table-responsive">
+                    <table class="table tabla-vortex align-middle mb-0">
+                        <thead><tr><th>Página</th><th class="text-end">Visitas</th><th class="text-end">Promedio</th><th class="text-end">Máximo</th><th>Bajo 300 ms</th><th>Meta</th></tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${rutas}">
+                            <td><code th:text="${r.ruta}">/</code></td>
+                            <td class="text-end" th:text="${r.solicitudes}">0</td>
+                            <td class="text-end" th:text="${r.promedioMs} + ' ms'">0 ms</td>
+                            <td class="text-end" th:text="${r.maximoMs} + ' ms'">0 ms</td>
+                            <td class="celda-medidor">
+                                <div class="barra-pista"><div class="barra-relleno" th:style="'width:' + ${r.porcentajeRapidas} + '%'"></div></div>
+                                <small th:text="${r.porcentajeRapidas} + ' %'">100 %</small>
+                            </td>
+                            <td><span class="estado" th:classappend="${r.cumple} ? 'estado-on' : 'estado-off'" th:text="${r.cumple} ? 'Cumple' : 'Revisar'">Cumple</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="vacio" th:if="${rutas.isEmpty()}">
+                <i class="bi bi-speedometer"></i>
+                <h2 class="h5">Aún no hay mediciones</h2>
+                <p class="texto-suave">Navega por la tienda y los módulos; luego vuelve a esta página.</p>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

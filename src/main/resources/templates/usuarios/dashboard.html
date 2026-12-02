@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuarios')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Usuarios', 'Cuentas y roles de VORTEX')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+            <div class="acciones-cabeza">
+                <a class="btn btn-vortex" th:href="@{/usuarios/nuevo}"><i class="bi bi-person-plus"></i> Nuevo usuario</a>
+                <a class="btn btn-fantasma" th:href="@{/usuarios/lista}"><i class="bi bi-list-ul"></i> Ver listado</a>
+            </div>
+
+            <section class="indicadores">
+                <div class="indicador"><i class="bi bi-people-fill"></i>
+                    <span class="indicador-num" th:text="${total}">0</span><span class="indicador-txt">Usuarios</span></div>
+                <div class="indicador"><i class="bi bi-person-check-fill"></i>
+                    <span class="indicador-num" th:text="${activos}">0</span><span class="indicador-txt">Activos</span></div>
+                <div class="indicador"><i class="bi bi-person-slash"></i>
+                    <span class="indicador-num" th:text="${inactivos}">0</span><span class="indicador-txt">Desactivados</span></div>
+            </section>
+
+            <div class="row g-4">
+                <section class="col-lg-6">
+                    <div class="panel h-100">
+                        <h2 class="seccion-titulo">Usuarios por rol <span class="relacion">Usuario @ManyToOne Rol</span></h2>
+                        <div class="barras">
+                            <div class="barra-fila" th:each="r : ${roles}">
+                                <span class="barra-nombre"><span class="rol-chip" th:classappend="'rol-' + ${#strings.toLowerCase(r.codigo)}" th:text="${r.nombre}">Rol</span></span>
+                                <div class="barra-pista">
+                                    <div class="barra-relleno" th:style="'width:' + (${maximo} == 0 ? 0 : ${porRol[r.codigo]} * 100 / ${maximo}) + '%'"></div>
+                                </div>
+                                <span class="barra-valor" th:text="${porRol[r.codigo]}">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section class="col-lg-6">
+                    <div class="panel h-100">
+                        <h2 class="seccion-titulo">Registros recientes</h2>
+                        <div class="fila-usuario" th:each="u : ${recientes}">
+                            <span class="perfil-avatar perfil-avatar-sm" th:text="${#strings.toUpperCase(#strings.substring(u.nombre, 0, 1))}">A</span>
+                            <div class="flex-grow-1 min-w-0">
+                                <b class="d-block text-truncate" th:text="${u.nombre}">Nombre</b>
+                                <small class="texto-suave" th:text="${u.correo}">correo</small>
+                            </div>
+                            <span class="rol-chip" th:classappend="'rol-' + ${#strings.toLowerCase(u.rol.codigo)}" th:text="${u.rol.nombre}">Rol</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

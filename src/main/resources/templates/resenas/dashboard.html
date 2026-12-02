@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reseñas')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior(${yo.rolCodigo == 'CLIENTE'} ? 'Mis reseñas' : 'Reseñas', ${yo.rolCodigo == 'CLIENTE'} ? 'Tu opinión sobre los juegos que compraste' : 'Moderación de las opiniones de los clientes')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <div class="acciones-cabeza">
+                <a class="btn btn-vortex" th:if="${yo.rolCodigo == 'CLIENTE'}" th:href="@{/resenas/nuevo}"><i class="bi bi-pencil-square"></i> Escribir reseña</a>
+                <a class="btn btn-fantasma" th:href="@{/resenas/lista}"><i class="bi bi-list-ul"></i> Ver listado</a>
+                <a class="btn btn-fantasma" th:if="${yo.rolCodigo != 'CLIENTE'}" th:href="@{/resenas/lista(estado='ocultas')}"><i class="bi bi-eye-slash"></i> Ver ocultas</a>
+            </div>
+
+            <section class="indicadores">
+                <div class="indicador indicador-destacado"><i class="bi bi-chat-square-quote-fill"></i>
+                    <span class="indicador-num" th:text="${total}">0</span><span class="indicador-txt">Reseñas</span></div>
+                <div class="indicador"><i class="bi bi-star-fill"></i>
+                    <span class="indicador-num" th:text="${promedio}">0</span><span class="indicador-txt">Calificación promedio</span></div>
+                <div class="indicador"><i class="bi bi-eye-slash"></i>
+                    <span class="indicador-num" th:text="${ocultas}">0</span><span class="indicador-txt">Ocultas por moderación</span></div>
+                <div class="indicador" th:if="${sinResena != null}"><i class="bi bi-hourglass-split"></i>
+                    <span class="indicador-num" th:text="${#lists.size(sinResena)}">0</span><span class="indicador-txt">Juegos por reseñar</span></div>
+            </section>
+
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <section class="panel h-100">
+                        <h2 class="seccion-titulo">Distribución de estrellas</h2>
+                        <div class="barras">
+                            <div class="barra-fila" th:each="n : ${#numbers.sequence(5, 1, -1)}">
+                                <span class="barra-nombre"><span th:replace="~{fragments/layout :: estrellas(${n})}"></span></span>
+                                <div class="barra-pista"><div class="barra-relleno" th:style="'width:' + (${total} == 0 ? 0 : ${estrellas[n]} * 100 / ${total}) + '%'"></div></div>
+                                <span class="barra-valor" th:text="${estrellas[n]}">0</span>
+                            </div>
+                        </div>
+                        <th:block th:if="${sinResena != null and !sinResena.isEmpty()}">
+                            <h3 class="h6 mt-4 texto-suave">Juegos de tu biblioteca sin reseña</h3>
+                            <a class="fila-juego enlace-limpio" th:each="j, it : ${sinResena}" th:if="${it.index < 4}" th:href="@{/resenas/nuevo(juegoId=${j.id})}">
+                                <div th:replace="~{fragments/layout :: portada(${j}, 'portada-mini')}"></div>
+                                <span class="flex-grow-1" th:text="${j.titulo}">Juego</span>
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                        </th:block>
+                    </section>
+                </div>
+                <div class="col-lg-7">
+                    <section class="panel h-100">
+                        <div class="panel-cabeza">
+                            <h2 class="seccion-titulo mb-0">Más recientes</h2>
+                            <a class="enlace" th:href="@{/resenas/lista}">Ver todas <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                        <article class="resena" th:each="r : ${recientes}" th:classappend="${!r.visible} ? 'resena-oculta'">
+                            <div th:replace="~{fragments/layout :: portada(${r.juego}, 'portada-mini')}"></div>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <a class="enlace-fila" th:href="@{/catalogo/juego/{id}(id=${r.juego.id})}" th:text="${r.juego.titulo}">Juego</a>
+                                    <span th:replace="~{fragments/layout :: estrellas(${r.calificacion})}"></span>
+                                    <span class="estado estado-off" th:if="${!r.visible}">Oculta</span>
+                                </div>
+                                <small class="texto-suave" th:text="${r.usuario.nombre} + ' · ' + ${#temporals.format(r.fecha, 'dd/MM/yyyy')}">autor</small>
+                                <p class="mb-0 mt-1 text-truncate" th:text="${r.comentario}">Comentario</p>
+                            </div>
+                        </article>
+                        <div class="vacio vacio-chico" th:if="${recientes.isEmpty()}">
+                            <i class="bi bi-chat-square-dots"></i>
+                            <p>Todavía no hay reseñas.</p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

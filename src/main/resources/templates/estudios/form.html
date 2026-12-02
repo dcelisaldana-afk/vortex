@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${estudio.id == null ? 'Nuevo estudio' : 'Editar estudio'})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior(${estudio.id == null ? 'Nuevo estudio' : 'Editar estudio'}, 'Los campos con * son obligatorios')}"></header>
+        <main class="zona zona-angosta">
+            <form class="panel" th:action="@{/estudios/guardar}" th:object="${estudio}" method="post" novalidate>
+                <input type="hidden" th:field="*{id}">
+                <div class="mb-3">
+                    <label for="nombre" class="form-label">Nombre *</label>
+                    <input type="text" id="nombre" class="form-control" th:field="*{nombre}" th:errorclass="is-invalid" maxlength="60">
+                    <div class="invalid-feedback" th:errors="*{nombre}">Error</div>
+                </div>
+                <div class="mb-3">
+                    <label for="pais" class="form-label">País *</label>
+                    <input type="text" id="pais" class="form-control" th:field="*{pais}" th:errorclass="is-invalid" maxlength="40" placeholder="Ej: Colombia">
+                    <div class="invalid-feedback" th:errors="*{pais}">Error</div>
+                </div>
+                <div class="mb-1">
+                    <label for="sitioWeb" class="form-label">Sitio web</label>
+                    <input type="url" id="sitioWeb" class="form-control" th:field="*{sitioWeb}" th:errorclass="is-invalid" maxlength="120" placeholder="https://">
+                    <div class="invalid-feedback" th:errors="*{sitioWeb}">Error</div>
+                </div>
+                <div class="botonera">
+                    <a class="btn btn-fantasma" th:href="@{/estudios/lista}">Cancelar</a>
+                    <button type="submit" class="btn btn-vortex"><i class="bi bi-check2"></i> Guardar</button>
+                </div>
+            </form>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

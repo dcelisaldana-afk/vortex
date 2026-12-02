@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reembolsos')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Reembolsos', ${esCliente} ? 'Puedes pedir reembolso hasta 14 días después de la compra' : 'Solicitudes de reembolso de los clientes')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <div class="acciones-cabeza">
+                <a class="btn btn-vortex" th:if="${esCliente}" th:href="@{/reembolsos/nuevo}"><i class="bi bi-arrow-counterclockwise"></i> Solicitar reembolso</a>
+                <a class="btn btn-vortex" th:if="${esSoporte}" th:href="@{/reembolsos/lista(estado='PENDIENTE')}"><i class="bi bi-inbox"></i> Atender pendientes</a>
+                <a class="btn btn-fantasma" th:href="@{/reembolsos/lista}"><i class="bi bi-list-ul"></i> Ver listado</a>
+            </div>
+            <section class="indicadores">
+                <div class="indicador indicador-destacado"><i class="bi bi-hourglass-split"></i>
+                    <span class="indicador-num" th:text="${pendientes}">0</span><span class="indicador-txt">Pendientes</span></div>
+                <div class="indicador"><i class="bi bi-check2-circle"></i>
+                    <span class="indicador-num" th:text="${aprobados}">0</span><span class="indicador-txt">Aprobados</span></div>
+                <div class="indicador"><i class="bi bi-x-octagon"></i>
+                    <span class="indicador-num" th:text="${rechazados}">0</span><span class="indicador-txt">Rechazados</span></div>
+                <div class="indicador"><i class="bi bi-cash-coin"></i>
+                    <span class="indicador-num indicador-num-sm" th:text="'$ ' + ${#numbers.formatInteger(devuelto, 1, 'POINT')}">$0</span>
+                    <span class="indicador-txt">Total devuelto</span></div>
+            </section>
+            <div class="aviso aviso-info" th:if="${esCliente}">
+                <i class="bi bi-info-circle"></i>
+                <span class="flex-grow-1">Tienes <b th:text="${elegibles}">0</b> compra(s) que todavía puedes reembolsar. Si Soporte aprueba, los juegos salen de tu biblioteca y recibes la respuesta por correo.</span>
+            </div>
+            <section class="panel">
+                <div class="panel-cabeza">
+                    <h2 class="seccion-titulo mb-0">Solicitudes recientes</h2>
+                    <a class="enlace" th:href="@{/reembolsos/lista}">Ver todas <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <a class="fila-juego enlace-limpio" th:each="r : ${recientes}" th:href="@{/reembolsos/ver/{id}(id=${r.id})}">
+                    <span class="paso-num"><i class="bi bi-receipt"></i></span>
+                    <div class="flex-grow-1 min-w-0">
+                        <b class="d-block" th:text="${r.compra.referencia} + ' · ' + ${r.motivo}">VX</b>
+                        <small class="texto-suave" th:text="${r.compra.usuario.nombre} + ' · ' + ${#temporals.format(r.fechaSolicitud, 'dd/MM/yyyy HH:mm')}">cliente</small>
+                    </div>
+                    <span class="precio" th:text="'$ ' + ${#numbers.formatInteger(r.compra.total, 1, 'POINT')}">$0</span>
+                    <span class="estado" th:classappend="${r.estado == 'APROBADO'} ? 'estado-on' : (${r.estado == 'RECHAZADO'} ? 'estado-off' : 'estado-pendiente')" th:text="${r.estado}">PENDIENTE</span>
+                </a>
+                <div class="vacio vacio-chico" th:if="${recientes.isEmpty()}">
+                    <i class="bi bi-inbox"></i>
+                    <p>No hay solicitudes de reembolso.</p>
+                </div>
+            </section>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

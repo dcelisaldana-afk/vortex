@@ -1,0 +1,5 @@
+target/
+.git/
+herramientas/
+docs/
+src/main/resources/correo.properties

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ventas por fecha')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Ventas por fecha', ${estudioNombre})}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <div class="aviso aviso-error" th:if="${error != null}">
+                <i class="bi bi-exclamation-octagon-fill"></i><span class="flex-grow-1" th:text="${error}">Error</span>
+            </div>
+            <form class="barra-lista no-imprimir" th:action="@{/reportes/lista}" method="get">
+                <label class="d-flex align-items-center gap-2"><span class="texto-suave">Desde</span>
+                    <input type="date" name="desde" class="form-control" th:value="${desde}" required></label>
+                <label class="d-flex align-items-center gap-2"><span class="texto-suave">Hasta</span>
+                    <input type="date" name="hasta" class="form-control" th:value="${hasta}" required></label>
+                <select name="estudioId" class="form-select w-auto" th:if="${!estudios.isEmpty()}" aria-label="Estudio">
+                    <option value="">Todos los estudios</option>
+                    <option th:each="e : ${estudios}" th:value="${e.id}" th:text="${e.nombre}" th:selected="${e.id == estudioSel}">Estudio</option>
+                </select>
+                <button type="submit" class="btn btn-vortex"><i class="bi bi-funnel"></i> Generar</button>
+                <button type="button" class="btn btn-fantasma" data-imprimir><i class="bi bi-printer"></i> Imprimir</button>
+            </form>
+
+            <div class="reporte">
+                <div class="comprobante-cabeza mb-3">
+                    <div>
+                        <h2 class="titulo-exo h4 mb-0">Reporte de ventas</h2>
+                        <span class="texto-suave" th:text="${estudioNombre} + ' · del ' + ${#temporals.format(desde, 'dd/MM/yyyy')} + ' al ' + ${#temporals.format(hasta, 'dd/MM/yyyy')}">rango</span>
+                    </div>
+                </div>
+                <section class="indicadores">
+                    <div class="indicador indicador-destacado"><i class="bi bi-cash-stack"></i>
+                        <span class="indicador-num indicador-num-sm" th:text="'$ ' + ${#numbers.formatInteger(totalIngresos, 1, 'POINT')}">$0</span>
+                        <span class="indicador-txt">Ingresos</span></div>
+                    <div class="indicador"><i class="bi bi-bag-check"></i>
+                        <span class="indicador-num" th:text="${totalUnidades}">0</span><span class="indicador-txt">Copias vendidas</span></div>
+                    <div class="indicador"><i class="bi bi-calendar-check"></i>
+                        <span class="indicador-num" th:text="${#lists.size(diasConVenta)}">0</span><span class="indicador-txt">Días con ventas</span></div>
+                </section>
+                <section class="panel">
+                    <h2 class="seccion-titulo">Ingresos por día</h2>
+                        <div class="serie" role="img" th:attr="aria-label='Ingresos por día entre ' + ${#temporals.format(desde, 'dd/MM/yyyy')} + ' y ' + ${#temporals.format(hasta, 'dd/MM/yyyy')}">
+                            <div class="serie-col" th:each="s : ${serie}"
+                                 th:title="${#temporals.format(s.dia, 'dd/MM')} + ': ' + ${s.unidades} + ' venta(s) · $ ' + ${#numbers.formatInteger(s.ingresos, 1, 'POINT')}">
+                                <div class="serie-barra" th:style="'height:' + ${s.altura} + '%'"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between texto-suave small mt-1">
+                            <span th:text="${#temporals.format(desde, 'dd MMM yyyy')}">inicio</span>
+                            <span th:text="${#temporals.format(hasta, 'dd MMM yyyy')}">fin</span>
+                        </div>
+                </section>
+                <div class="row g-4">
+                    <div class="col-xl-7">
+                        <section class="panel p-0 h-100">
+                            <h2 class="seccion-titulo p-3 mb-0">Ventas por juego</h2>
+                            <div class="table-responsive">
+                                <table class="table tabla-vortex align-middle mb-0">
+                                    <thead><tr><th>Juego</th><th class="text-end">Copias</th><th class="text-end">Ingresos</th><th class="text-end">% del total</th></tr></thead>
+                                    <tbody>
+                                    <tr th:each="f : ${filas}">
+                                        <td><a class="enlace-fila" th:href="@{/catalogo/juego/{id}(id=${f.id})}" th:text="${f.titulo}">Juego</a></td>
+                                        <td class="text-end" th:text="${f.unidades}">0</td>
+                                        <td class="text-end precio" th:text="'$ ' + ${#numbers.formatInteger(f.ingresos, 1, 'POINT')}">$0</td>
+                                        <td class="text-end" th:text="${f.porcentaje} + ' %'">0 %</td>
+                                    </tr>
+                                    <tr th:if="${filas.isEmpty()}"><td colspan="4" class="text-center texto-suave py-4">No hubo ventas en este rango.</td></tr>
+                                    </tbody>
+                                    <tfoot th:if="${!filas.isEmpty()}"><tr><th>Total</th><th class="text-end" th:text="${totalUnidades}">0</th>
+                                        <th class="text-end precio" th:text="'$ ' + ${#numbers.formatInteger(totalIngresos, 1, 'POINT')}">$0</th><th class="text-end">100 %</th></tr></tfoot>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="col-xl-5">
+                        <section class="panel p-0 h-100">
+                            <h2 class="seccion-titulo p-3 mb-0">Días con ventas</h2>
+                            <div class="table-responsive">
+                                <table class="table tabla-vortex align-middle mb-0">
+                                    <thead><tr><th>Fecha</th><th class="text-end">Copias</th><th class="text-end">Ingresos</th></tr></thead>
+                                    <tbody>
+                                    <tr th:each="s : ${diasConVenta}">
+                                        <td th:text="${#temporals.format(s.dia, 'EEE dd/MM/yyyy')}">fecha</td>
+                                        <td class="text-end" th:text="${s.unidades}">0</td>
+                                        <td class="text-end precio" th:text="'$ ' + ${#numbers.formatInteger(s.ingresos, 1, 'POINT')}">$0</td>
+                                    </tr>
+                                    <tr th:if="${diasConVenta.isEmpty()}"><td colspan="3" class="text-center texto-suave py-4">Sin ventas.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

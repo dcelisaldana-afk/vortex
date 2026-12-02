@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Catálogo')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Catálogo', 'Busca entre todos los juegos de la tienda')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <!-- Filtros (HU-07) -->
+            <form class="filtros" th:action="@{/catalogo}" method="get">
+                <div class="filtro-buscar">
+                    <i class="bi bi-search"></i>
+                    <input type="search" name="q" class="form-control" th:value="${q}" placeholder="Buscar por título" aria-label="Buscar por título">
+                </div>
+                <select name="categoria" class="form-select" aria-label="Categoría">
+                    <option value="">Todas las categorías</option>
+                    <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}" th:selected="${c.id == categoriaSel}">Categoría</option>
+                </select>
+                <select name="precioMax" class="form-select" aria-label="Precio máximo">
+                    <option value="">Cualquier precio</option>
+                    <option value="0" th:selected="${precioMax != null and precioMax == 0}">Gratis</option>
+                    <option value="50000" th:selected="${precioMax != null and precioMax == 50000}">Hasta $50.000</option>
+                    <option value="100000" th:selected="${precioMax != null and precioMax == 100000}">Hasta $100.000</option>
+                    <option value="150000" th:selected="${precioMax != null and precioMax == 150000}">Hasta $150.000</option>
+                </select>
+                <select name="orden" class="form-select" aria-label="Ordenar">
+                    <option value="recientes" th:selected="${orden == 'recientes'}">Más recientes</option>
+                    <option value="nombre" th:selected="${orden == 'nombre'}">Nombre (A-Z)</option>
+                    <option value="precio-asc" th:selected="${orden == 'precio-asc'}">Precio: menor a mayor</option>
+                    <option value="precio-desc" th:selected="${orden == 'precio-desc'}">Precio: mayor a menor</option>
+                    <option value="valoracion" th:selected="${orden == 'valoracion'}">Mejor valorados</option>
+                </select>
+                <button type="submit" class="btn btn-vortex">Filtrar</button>
+                <a class="btn btn-fantasma" th:if="${filtrando}" th:href="@{/catalogo}">Quitar filtros</a>
+            </form>
+
+            <p class="texto-suave mb-3">
+                <span th:text="${encontrados}">0</span> de <span th:text="${total}">0</span> juegos
+                <span th:if="${paginas > 1}" th:text="'· página ' + ${pagina} + ' de ' + ${paginas}">· página 1 de 2</span>
+            </p>
+
+            <!-- Rejilla de juegos -->
+            <div class="row g-3" th:if="${!juegos.isEmpty()}">
+                <div class="col-6 col-md-4 col-xl-3 col-xxl-2" th:each="j : ${juegos}">
+                    <a th:replace="~{fragments/layout :: tarjeta(${j})}"></a>
+                </div>
+            </div>
+            <nav th:replace="~{fragments/layout :: paginacion(${pagina}, ${paginas})}"></nav>
+
+            <div class="vacio" th:if="${juegos.isEmpty()}">
+                <i class="bi bi-joystick"></i>
+                <h2 class="h5">No encontramos juegos con esos filtros</h2>
+                <a class="btn btn-fantasma mt-2" th:href="@{/catalogo}">Ver todo el catálogo</a>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mi biblioteca')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Mi biblioteca', ${#lists.size(juegos)} + ' juegos comprados')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <div class="barra-lista justify-content-between" th:if="${!juegos.isEmpty()}">
+                <p class="texto-suave mb-0">Has invertido <b class="text-white" th:text="'$ ' + ${#numbers.formatInteger(totalGastado, 1, 'POINT')}">$0</b> en VORTEX.</p>
+                <form th:action="@{/biblioteca}" method="get" class="d-flex gap-2 align-items-center">
+                    <label for="orden" class="texto-suave small text-nowrap">Ordenar por</label>
+                    <select id="orden" name="orden" class="form-select form-select-sm" data-enviar-al-cambiar>
+                        <option value="recientes" th:selected="${orden == 'recientes'}">Compra más reciente</option>
+                        <option value="nombre" th:selected="${orden == 'nombre'}">Nombre (A-Z)</option>
+                    </select>
+                </form>
+            </div>
+
+            <div class="row g-3" th:if="${!juegos.isEmpty()}">
+                <div class="col-6 col-md-4 col-xl-3" th:each="j : ${juegos}">
+                    <div class="tarjeta-juego tarjeta-biblioteca">
+                        <div th:replace="~{fragments/layout :: portada(${j}, '')}"></div>
+                        <div class="tarjeta-juego-info">
+                            <b class="text-truncate d-block" th:text="${j.titulo}">Juego</b>
+                            <small class="texto-suave d-block" th:if="${fechaCompra[j.id] != null}"
+                                   th:text="'Comprado el ' + ${#temporals.format(fechaCompra[j.id], 'dd/MM/yyyy')}">fecha</small>
+                            <button type="button" class="btn btn-vortex btn-sm w-100 mt-2" data-jugar th:attr="data-titulo=${j.titulo}">
+                                <i class="bi bi-play-fill"></i> Jugar</button>
+                            <a class="btn btn-fantasma btn-sm w-100 mt-2" th:href="@{/resenas/nuevo(juegoId=${j.id})}">
+                                <i class="bi bi-star-half"></i> <span th:text="${resenados != null and resenados.contains(j.id)} ? 'Editar reseña' : 'Reseñar'">Reseñar</span></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vacio" th:if="${juegos.isEmpty()}">
+                <i class="bi bi-collection-play"></i>
+                <h2 class="h5">Tu biblioteca está vacía</h2>
+                <p>Los juegos que compres aparecerán aquí.</p>
+                <a class="btn btn-vortex" th:href="@{/catalogo}">Explorar la tienda</a>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

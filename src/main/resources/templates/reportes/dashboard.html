@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reporte de ventas')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Reporte de ventas', ${estudioNombre} + ' · últimos 30 días')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <div class="acciones-cabeza">
+                <a class="btn btn-vortex" th:href="@{/reportes/lista}"><i class="bi bi-calendar-range"></i> Consultar por fechas</a>
+            </div>
+            <section class="indicadores">
+                <div class="indicador indicador-destacado"><i class="bi bi-cash-stack"></i>
+                    <span class="indicador-num indicador-num-sm" th:text="'$ ' + ${#numbers.formatInteger(totalIngresos, 1, 'POINT')}">$0</span>
+                    <span class="indicador-txt">Ingresos (30 días)</span></div>
+                <div class="indicador"><i class="bi bi-bag-check"></i>
+                    <span class="indicador-num" th:text="${totalUnidades}">0</span><span class="indicador-txt">Copias vendidas</span></div>
+                <div class="indicador"><i class="bi bi-graph-up"></i>
+                    <span class="indicador-num indicador-num-sm" th:text="'$ ' + ${#numbers.formatInteger(promedioDia, 1, 'POINT')}">$0</span>
+                    <span class="indicador-txt">Promedio por día</span></div>
+                <div class="indicador"><i class="bi bi-controller"></i>
+                    <span class="indicador-num" th:text="${juegosEstudio}">0</span><span class="indicador-txt">Juegos publicados</span></div>
+            </section>
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <section class="panel h-100">
+                        <h2 class="seccion-titulo">Ingresos por día</h2>
+                        <div class="serie" role="img" th:attr="aria-label='Ingresos por día entre ' + ${#temporals.format(desde, 'dd/MM/yyyy')} + ' y ' + ${#temporals.format(hasta, 'dd/MM/yyyy')}">
+                            <div class="serie-col" th:each="s : ${serie}"
+                                 th:title="${#temporals.format(s.dia, 'dd/MM')} + ': ' + ${s.unidades} + ' venta(s) · $ ' + ${#numbers.formatInteger(s.ingresos, 1, 'POINT')}">
+                                <div class="serie-barra" th:style="'height:' + ${s.altura} + '%'"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between texto-suave small mt-1">
+                            <span th:text="${#temporals.format(desde, 'dd MMM yyyy')}">inicio</span>
+                            <span th:text="${#temporals.format(hasta, 'dd MMM yyyy')}">fin</span>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-lg-5">
+                    <section class="panel h-100">
+                        <h2 class="seccion-titulo">Juegos que más venden</h2>
+                        <div class="barras" th:if="${!filas.isEmpty()}">
+                            <div class="barra-fila" th:each="f, it : ${filas}" th:if="${it.index < 6}">
+                                <span class="barra-nombre text-truncate" th:text="${f.titulo}">Juego</span>
+                                <div class="barra-pista"><div class="barra-relleno" th:style="'width:' + ${f.porcentaje} + '%'"></div></div>
+                                <span class="barra-valor" th:text="${f.unidades}">0</span>
+                            </div>
+                        </div>
+                        <div class="vacio vacio-chico" th:if="${filas.isEmpty()}">
+                            <i class="bi bi-bar-chart"></i><p>Sin ventas en los últimos 30 días.</p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

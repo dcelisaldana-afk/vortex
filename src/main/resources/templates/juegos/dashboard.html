@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Juegos')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Juegos', ${yo.rolCodigo == 'PUBLICADOR'} ? 'Juegos de ' + ${yo.estudioNombre} : 'Resumen del catálogo')}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <div class="acciones-cabeza">
+                <a class="btn btn-vortex" th:if="${yo.rolCodigo != 'MODERADOR'}" th:href="@{/juegos/nuevo}"><i class="bi bi-plus-lg"></i> Registrar juego</a>
+                <a class="btn btn-fantasma" th:href="@{/juegos/lista}"><i class="bi bi-list-ul"></i> Ver listado</a>
+            </div>
+
+            <section class="indicadores">
+                <div class="indicador"><i class="bi bi-controller"></i>
+                    <span class="indicador-num" th:text="${total}">0</span><span class="indicador-txt">Juegos</span></div>
+                <div class="indicador"><i class="bi bi-gift-fill"></i>
+                    <span class="indicador-num" th:text="${gratis}">0</span><span class="indicador-txt">Gratis</span></div>
+                <div class="indicador"><i class="bi bi-stars"></i>
+                    <span class="indicador-num" th:text="${destacados}">0</span><span class="indicador-txt">Destacados</span></div>
+                <div class="indicador"><i class="bi bi-cash-coin"></i>
+                    <span class="indicador-num indicador-num-sm" th:text="'$ ' + ${#numbers.formatInteger(precioPromedio, 1, 'POINT')}">$0</span>
+                    <span class="indicador-txt">Precio promedio (de pago)</span></div>
+            </section>
+
+            <!-- Sprint 3 - HU-12: estado de moderacion -->
+            <div class="aviso aviso-info" th:if="${pendientes > 0}">
+                <i class="bi bi-hourglass-split"></i>
+                <span class="flex-grow-1"><b th:text="${pendientes}">0</b> juego(s) esperan la aprobación de un Moderador.</span>
+                <a class="btn btn-sm btn-fantasma" th:href="@{/juegos/lista(estado='PENDIENTE')}">Ver</a>
+            </div>
+            <section class="panel" th:if="${!rechazados.isEmpty()}">
+                <h2 class="seccion-titulo"><i class="bi bi-x-octagon"></i> Rechazados por moderación</h2>
+                <div class="fila-juego" th:each="j : ${rechazados}">
+                    <div th:replace="~{fragments/layout :: portada(${j}, 'portada-mini')}"></div>
+                    <div class="flex-grow-1 min-w-0">
+                        <b class="d-block" th:text="${j.titulo}">Juego</b>
+                        <small class="texto-peligro" th:text="${j.motivoRechazo}">motivo</small>
+                    </div>
+                    <a class="btn btn-sm btn-fantasma" th:if="${yo.rolCodigo != 'MODERADOR'}" th:href="@{/juegos/editar/{id}(id=${j.id})}">Corregir</a>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-cabeza">
+                    <h2 class="seccion-titulo mb-0">Publicados recientemente</h2>
+                    <a class="enlace" th:href="@{/juegos/lista}">Ver todos <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="row g-3" th:if="${!recientes.isEmpty()}">
+                    <div class="col-6 col-md-4 col-xl-2" th:each="j : ${recientes}">
+                        <a class="tarjeta-juego" th:href="@{/catalogo/juego/{id}(id=${j.id})}">
+                            <div th:replace="~{fragments/layout :: portada(${j}, '')}"></div>
+                            <div class="tarjeta-juego-info">
+                                <b class="text-truncate d-block" th:text="${j.titulo}">Juego</b>
+                                <small class="texto-suave" th:text="${#temporals.format(j.fechaPublicacion, 'dd/MM/yyyy')}">fecha</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="vacio vacio-chico" th:if="${recientes.isEmpty()}">
+                    <i class="bi bi-controller"></i>
+                    <p>No hay juegos todavía.</p>
+                </div>
+            </section>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

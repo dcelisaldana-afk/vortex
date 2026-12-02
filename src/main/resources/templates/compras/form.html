@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pagar')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Pagar carrito', 'Paso final: elige el medio de pago y confirma')}"></header>
+        <main class="zona zona-media">
+            <div class="aviso aviso-error" th:if="${error != null}" role="alert">
+                <i class="bi bi-exclamation-octagon-fill"></i><span class="flex-grow-1" th:text="${error}">Error</span>
+            </div>
+
+            <form th:action="@{/compras/confirmar}" method="post" novalidate>
+                <div class="row g-4">
+                    <section class="col-lg-7">
+                        <div class="panel mb-4">
+                            <h2 class="seccion-titulo"><span class="paso-num">1</span> Medio de pago</h2>
+                            <div class="medios">
+                                <label class="medio" th:each="m, it : ${metodos}">
+                                    <input type="radio" name="metodoPago" th:value="${m}"
+                                           th:checked="${m == metodoSeleccionado or (metodoSeleccionado == null and it.first)}">
+                                    <span class="medio-caja">
+                                        <i class="bi" th:classappend="${m == 'PSE'} ? 'bi-bank' : (${m == 'Nequi'} ? 'bi-phone' : 'bi-credit-card-2-front')"></i>
+                                        <b th:text="${m}">Medio</b>
+                                    </span>
+                                </label>
+                            </div>
+                            <p class="nota-sprint"><i class="bi bi-shield-check"></i>
+                                Pago <b>simulado</b>: VORTEX no pide ni guarda datos de tarjetas ni de cuentas bancarias.</p>
+                        </div>
+
+                        <div class="panel">
+                            <h2 class="seccion-titulo"><span class="paso-num">2</span> Confirmación</h2>
+                            <p class="texto-suave">El comprobante llegará a <b class="text-white" th:text="${yo.correo}">correo</b> y los juegos quedarán en tu biblioteca.</p>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="aceptaTerminos" name="aceptaTerminos" value="true"
+                                       th:classappend="${errorTerminos != null} ? 'is-invalid'">
+                                <label class="form-check-label" for="aceptaTerminos">
+                                    Acepto los términos de compra: los juegos digitales se entregan de inmediato y el reembolso se solicita dentro de 14 días.
+                                </label>
+                                <div class="invalid-feedback" th:text="${errorTerminos}">Error</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <aside class="col-lg-5">
+                        <div class="panel resumen-compra">
+                            <h2 class="seccion-titulo">Tu pedido</h2>
+                            <div class="resumen-item" th:each="j : ${juegos}">
+                                <div th:replace="~{fragments/layout :: portada(${j}, 'portada-mini')}"></div>
+                                <span class="flex-grow-1 text-truncate" th:text="${j.titulo}">Juego</span>
+                                <span class="text-nowrap" th:text="${j.gratis} ? 'Gratis' : '$ ' + ${#numbers.formatInteger(j.precio, 1, 'POINT')}">$0</span>
+                            </div>
+                            <div class="resumen-linea resumen-total"><span>Total a pagar</span>
+                                <span th:text="${total == 0} ? 'Gratis' : '$ ' + ${#numbers.formatInteger(total, 1, 'POINT')}">$0</span></div>
+                            <button type="submit" class="btn btn-vortex btn-lg w-100 mt-3" data-un-clic>
+                                <i class="bi bi-bag-check-fill"></i> Confirmar compra</button>
+                            <a class="btn btn-fantasma w-100 mt-2" th:href="@{/carrito}">Volver al carrito</a>
+                        </div>
+                    </aside>
+                </div>
+            </form>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

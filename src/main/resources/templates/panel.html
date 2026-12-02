@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Panel')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior('Hola, ' + ${yo.nombre}, 'Panel de ' + ${yo.rolNombre})}"></header>
+        <main class="zona">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <section class="bienvenida">
+                <div>
+                    <span class="rol-chip" th:classappend="'rol-' + ${#strings.toLowerCase(yo.rolCodigo)}" th:text="${yo.rolNombre}">Rol</span>
+                    <h2 class="titulo-exo mt-2" th:switch="${yo.rolCodigo}">
+                        <span th:case="'ADMINISTRADOR'">Administra la tienda: usuarios, catálogo, auditoría y rendimiento.</span>
+                        <span th:case="'PUBLICADOR'" th:text="'Publica y actualiza los juegos de ' + (${yo.estudioNombre} ?: 'tu estudio') + '.'">Publica tus juegos.</span>
+                        <span th:case="'MODERADOR'">Aprueba los juegos nuevos y cuida que las reseñas sean respetuosas.</span>
+                        <span th:case="'SOPORTE'">Atiende las solicitudes de reembolso y consulta las compras de los clientes.</span>
+                        <span th:case="*">Explora la tienda, arma tu carrito y juega lo que ya compraste.</span>
+                    </h2>
+                    <p class="texto-suave mb-0">Las opciones del menú lateral son solo las que tu rol tiene permitidas.</p>
+                </div>
+                <i class="bi bi-hurricane bienvenida-icono" aria-hidden="true"></i>
+            </section>
+
+            <!-- Sprint 3: tareas pendientes por rol -->
+            <section class="indicadores" th:if="${yo.rolCodigo == 'MODERADOR' or yo.rolCodigo == 'ADMINISTRADOR'}">
+                <a class="indicador indicador-destacado" th:href="@{/moderacion/lista}">
+                    <i class="bi bi-shield-check"></i>
+                    <span class="indicador-num" th:text="${juegosPendientes}">0</span>
+                    <span class="indicador-txt">Juegos esperando revisión</span>
+                </a>
+                <a class="indicador" th:href="@{/resenas/lista}">
+                    <i class="bi bi-star-half"></i>
+                    <span class="indicador-num" th:text="${totalResenas}">0</span>
+                    <span class="indicador-txt">Reseñas publicadas</span>
+                </a>
+                <a class="indicador" th:href="@{/resenas/lista(estado='ocultas')}">
+                    <i class="bi bi-eye-slash"></i>
+                    <span class="indicador-num" th:text="${resenasOcultas}">0</span>
+                    <span class="indicador-txt">Reseñas ocultas</span>
+                </a>
+                <a class="indicador" th:if="${yo.rolCodigo == 'ADMINISTRADOR'}" th:href="@{/auditoria/lista}">
+                    <i class="bi bi-journal-text"></i>
+                    <span class="indicador-num" th:text="${accionesHoy}">0</span>
+                    <span class="indicador-txt">Acciones auditadas hoy</span>
+                </a>
+            </section>
+            <section class="indicadores" th:if="${yo.rolCodigo == 'SOPORTE'}">
+                <a class="indicador indicador-destacado" th:href="@{/reembolsos/lista(estado='PENDIENTE')}">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    <span class="indicador-num" th:text="${reembolsosPendientes}">0</span>
+                    <span class="indicador-txt">Reembolsos por atender</span>
+                </a>
+            </section>
+            <section class="indicadores" th:if="${yo.rolCodigo == 'PUBLICADOR' and juegosEstudio != null}">
+                <a class="indicador indicador-destacado" th:href="@{/reportes}">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span class="indicador-num indicador-num-sm" th:text="'$ ' + ${#numbers.formatInteger(ventasEstudio, 1, 'POINT')}">$0</span>
+                    <span class="indicador-txt">Ventas de los últimos 30 días</span>
+                </a>
+                <a class="indicador" th:href="@{/juegos/lista}">
+                    <i class="bi bi-controller"></i>
+                    <span class="indicador-num" th:text="${juegosEstudio}">0</span>
+                    <span class="indicador-txt">Juegos de mi estudio</span>
+                </a>
+            </section>
+
+            <!-- Sprint 2: resumen del Cliente -->
+            <section class="indicadores" th:if="${yo.rolCodigo == 'CLIENTE'}">
+                <a class="indicador indicador-destacado" th:href="@{/biblioteca}">
+                    <i class="bi bi-collection-play-fill"></i>
+                    <span class="indicador-num" th:text="${miBiblioteca}">0</span>
+                    <span class="indicador-txt">Juegos en mi biblioteca</span>
+                </a>
+                <a class="indicador" th:href="@{/compras/lista}">
+                    <i class="bi bi-receipt"></i>
+                    <span class="indicador-num" th:text="${misCompras}">0</span>
+                    <span class="indicador-txt">Compras realizadas</span>
+                </a>
+                <a class="indicador" th:href="@{/carrito}">
+                    <i class="bi bi-cart3"></i>
+                    <span class="indicador-num" th:text="${carritoCantidad}">0</span>
+                    <span class="indicador-txt">Juegos en el carrito</span>
+                </a>
+                <a class="indicador" th:href="@{/resenas}">
+                    <i class="bi bi-star-half"></i>
+                    <span class="indicador-num" th:text="${misResenas}">0</span>
+                    <span class="indicador-txt">Reseñas escritas</span>
+                </a>
+            </section>
+
+            <!-- Sprint 2: ventas para Administrador y Soporte -->
+            <section class="indicadores" th:if="${yo.rolCodigo == 'ADMINISTRADOR' or yo.rolCodigo == 'SOPORTE'}">
+                <a class="indicador indicador-destacado" th:href="@{/compras}">
+                    <i class="bi bi-cash-stack"></i>
+                    <span class="indicador-num indicador-num-sm" th:text="'$ ' + ${#numbers.formatInteger(totalVendido, 1, 'POINT')}">$0</span>
+                    <span class="indicador-txt">Total vendido</span>
+                </a>
+                <a class="indicador" th:href="@{/compras/lista}">
+                    <i class="bi bi-receipt"></i>
+                    <span class="indicador-num" th:text="${totalCompras}">0</span>
+                    <span class="indicador-txt">Compras registradas</span>
+                </a>
+            </section>
+
+            <section class="indicadores">
+                <a class="indicador" th:href="@{/catalogo}">
+                    <i class="bi bi-controller"></i>
+                    <span class="indicador-num" th:text="${totalJuegos}">0</span>
+                    <span class="indicador-txt">Juegos en la tienda</span>
+                </a>
+                <div class="indicador">
+                    <i class="bi bi-tags-fill"></i>
+                    <span class="indicador-num" th:text="${totalCategorias}">0</span>
+                    <span class="indicador-txt">Categorías</span>
+                </div>
+                <div class="indicador">
+                    <i class="bi bi-building-fill"></i>
+                    <span class="indicador-num" th:text="${totalEstudios}">0</span>
+                    <span class="indicador-txt">Estudios</span>
+                </div>
+                <div class="indicador">
+                    <i class="bi bi-people-fill"></i>
+                    <span class="indicador-num" th:text="${totalUsuarios}">0</span>
+                    <span class="indicador-txt">Usuarios registrados</span>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-cabeza">
+                    <h2 class="seccion-titulo mb-0">Últimos juegos publicados</h2>
+                    <a class="enlace" th:href="@{/catalogo}">Ir a la tienda <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="fila-juego" th:each="j : ${recientes}">
+                    <div th:replace="~{fragments/layout :: portada(${j}, 'portada-mini')}"></div>
+                    <div class="flex-grow-1 min-w-0">
+                        <a class="enlace-fila" th:href="@{/catalogo/juego/{id}(id=${j.id})}" th:text="${j.titulo}">Juego</a>
+                        <small class="d-block texto-suave" th:text="${j.estudio.nombre}">Estudio</small>
+                    </div>
+                    <span class="precio" th:text="${j.gratis} ? 'Gratis' : '$ ' + ${#numbers.formatInteger(j.precio, 1, 'POINT')}">$0</span>
+                </div>
+                <p class="texto-suave mb-0" th:if="${recientes.isEmpty()}">Aún no hay juegos publicados.</p>
+            </section>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

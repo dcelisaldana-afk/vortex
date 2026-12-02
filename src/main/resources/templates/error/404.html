@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Página no encontrada')}"></head>
+<body class="pantalla-acceso">
+<main class="pagina-error">
+    <div class="error-codigo">404</div>
+    <h1 class="titulo-exo">Esta página no existe</h1>
+    <p class="texto-suave">Revisa la dirección o vuelve a la tienda.</p>
+    <a class="btn btn-vortex" th:href="@{/catalogo}">Ir a la tienda</a>
+</main>
+</body>
+</html>

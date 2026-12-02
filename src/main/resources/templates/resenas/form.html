@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Escribir reseña')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: lateral}"></aside>
+    <div class="contenido">
+        <header th:replace="~{fragments/layout :: superior(${resena.id == null} ? 'Escribir reseña' : 'Editar reseña', 'Solo puedes reseñar juegos de tu biblioteca')}"></header>
+        <main class="zona zona-angosta">
+            <div th:replace="~{fragments/layout :: alertas}"></div>
+
+            <div class="aviso aviso-error" th:if="${error != null}">
+                <i class="bi bi-exclamation-octagon-fill"></i><span class="flex-grow-1" th:text="${error}">Error</span>
+            </div>
+            <form class="panel" th:action="@{/resenas/guardar}" method="post" novalidate>
+                <div class="mb-3">
+                    <label for="juegoId" class="form-label">Juego *</label>
+                    <select id="juegoId" name="juegoId" class="form-select" required>
+                        <option th:each="j : ${juegos}" th:value="${j.id}" th:text="${j.titulo}"
+                                th:selected="${resena.juego != null and resena.juego.id == j.id}">Juego</option>
+                    </select>
+                    <small class="texto-suave">Solo aparecen los juegos que compraste. Si ya lo reseñaste, se actualiza tu reseña.</small>
+                </div>
+                <fieldset class="mb-3">
+                    <legend class="form-label">Calificación *</legend>
+                    <div class="selector-estrellas">
+                        <th:block th:each="n : ${#numbers.sequence(5, 1, -1)}">
+                            <input type="radio" name="calificacion" th:id="'estrella' + ${n}" th:value="${n}" th:checked="${resena.calificacion == n}">
+                            <label th:for="'estrella' + ${n}" th:title="${n} + ' estrellas'"><i class="bi bi-star-fill"></i></label>
+                        </th:block>
+                    </div>
+                </fieldset>
+                <div class="mb-1">
+                    <label for="comentario" class="form-label">Comentario * <small class="texto-suave">(10 a 1000 caracteres)</small></label>
+                    <textarea id="comentario" name="comentario" class="form-control" rows="5" minlength="10" maxlength="1000" data-contador="cuentaComentario" required
+                              placeholder="¿Qué te gustó? ¿Qué mejorarías? Evita revelar finales y lenguaje ofensivo."
+                              th:text="${resena.comentario}"></textarea>
+                    <small class="texto-suave"><span id="cuentaComentario">0</span>/1000</small>
+                </div>
+                <div class="botonera">
+                    <a class="btn btn-fantasma" th:href="@{/resenas}">Cancelar</a>
+                    <button type="submit" class="btn btn-vortex" data-un-clic><i class="bi bi-send"></i> Publicar reseña</button>
+                </div>
+            </form>
+        </main>
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
